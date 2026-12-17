@@ -55,6 +55,28 @@ document.addEventListener('click', (e) => {
 
 Object.values(modules).forEach((m) => m.init(app));
 
+// "Session expired" (a joke). Only if she left the site for 10+ minutes and
+// came back mid-journey: never on the start page, the locked page, or while
+// a call is ringing or live. "Still me" puts her back exactly where she was.
+const AWAY_MS = (preview && +params.get('idle') ? +params.get('idle') : 600) * 1000;
+let leftAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { leftAt = Date.now(); return; }
+  const away = leftAt ? Date.now() - leftAt : 0;
+  leftAt = 0;
+  if (away < AWAY_MS || !current) return;
+  if (['s-verify', 's-getout', 's-locked'].includes(current.id)) return;
+  const inCall = ['ring', 'video'].some((id) => { const el = document.getElementById(id); return el && !el.hidden && el.offsetParent; });
+  if (inCall) return;
+  document.getElementById('expired').hidden = false;
+});
+document.getElementById('still-me').addEventListener('click', () => {
+  sfx.success(); setTimeout(sfx.sparkle, 160);
+  const box = document.getElementById('expired');
+  box.classList.add('bye');
+  setTimeout(() => { box.hidden = true; box.classList.remove('bye'); }, 300);
+});
+
 if (preview) document.body.classList.add('is-preview');
 const jump = params.get('jump');
 app.go(preview && jump ? jump : 'verify');

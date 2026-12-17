@@ -142,6 +142,8 @@ function accept() {
 
   const cam = document.getElementById('cam');
   cam.innerHTML = `<img class="caller" id="caller" src="${g.img}" alt="${g.name}">`;
+  document.getElementById('hud-av').src = g.img;
+  document.getElementById('hud-name').textContent = g.name;
   document.getElementById('pip-flowers').innerHTML = '';
   document.getElementById('pip').classList.remove('has-flowers');
 

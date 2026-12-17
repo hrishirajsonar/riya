@@ -204,6 +204,7 @@ function syncCounter() {
   if (n === shown) return;
   const up = n > shown;
   shown = n;
+  document.getElementById('claimed').classList.toggle('waiting', n === 0); // no "0 gifts" on the opener
   document.getElementById('claimed-n').textContent = n;
   document.getElementById('claimed-word').textContent = n === 1 ? 'gift' : 'gifts';
   if (up) { const box = document.getElementById('claimed'); box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }

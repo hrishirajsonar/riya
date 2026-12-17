@@ -280,8 +280,10 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 }
 .huddle-head .eyebrow { margin-bottom: 5px; }
 .has-mute .huddle-head { margin-right: 48px; width: calc(100% - 48px); }
-.live { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 700 .6875rem/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.2s ease-in-out infinite; }
+/* "Now" with a soft green dot: a meeting in progress, never a red recording light */
+.live { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 700 .6875rem/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: soft-pulse 2s ease-in-out infinite; }
+@keyframes soft-pulse { 50% { opacity: .45; } }
 
 .lab { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; }
 .balloon { position: absolute; width: 46px; top: 28%; opacity: .9; animation: drift 5s ease-in-out infinite; }
@@ -408,6 +410,7 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 .jp-title.show { animation: appear .8s var(--spring) forwards; }
 
 /* ═════════════ 4 · GIFTS ═════════════ */
+.gifts-hint { margin-top: -8px; text-align: center; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 440px; }
 .tile {
   --c1: #ff6a5c; --c2: #e8175d; --rib: #ffd166; --glow: rgb(232 23 93 / .45);
@@ -511,16 +514,16 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
   animation: handheld 5s ease-in-out infinite;
 }
 @keyframes handheld { 25% { transform: translate(3px, -2px) rotate(.4deg); } 50% { transform: translate(-2px, 2px) rotate(-.3deg); } 75% { transform: translate(2px, 3px) rotate(.2deg); } }
-.hud { position: absolute; top: calc(14px + var(--safe-top)); left: 14px; }
-.pill {
-  height: 40px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
-  background: rgb(21 20 23 / .55); color: #fff; font: 600 .875rem/1 var(--font); font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-}
-.rec { width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: .2; } }
+/* Call header, like any video-call app: who you're talking to and for how long.
+   No red dot: nothing here should look like recording. */
+.video::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(110px + var(--safe-top)); background: linear-gradient(rgb(0 0 0 / .35), transparent); pointer-events: none; }
+.hud { position: absolute; z-index: 2; top: calc(16px + var(--safe-top)); left: 16px; display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .35); }
+.hud-av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8); }
+.hud-text { display: flex; flex-direction: column; gap: 2px; }
+.hud-text b { font: 650 1rem/1.1 var(--font); }
+.hud-text span { font: 500 .8125rem/1 var(--font); font-variant-numeric: tabular-nums; opacity: .85; }
 .pip {
-  position: absolute; top: calc(64px + var(--safe-top)); right: 14px; width: 84px; aspect-ratio: 3 / 4;
+  position: absolute; z-index: 2; top: calc(64px + var(--safe-top)); right: 14px; width: 84px; aspect-ratio: 3 / 4;
   border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 2px #fff, var(--shadow-lift);
 }
 .pip img { width: 100%; height: 100%; object-fit: cover; }
@@ -603,6 +606,8 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 .count-ask button { height: 30px; padding: 0 14px; border-radius: 999px; font: 600 .8125rem/1 var(--font); color: #fff; }
 #home-yes { background: var(--accent); }
 #home-no { background: rgb(255 255 255 / .14); }
+.counter { transition: opacity .3s var(--ease); }
+.counter.waiting { opacity: 0; pointer-events: none; } /* appears with the first gift */
 .counter.asking .count-btn { display: none; }
 .counter.asking .count-ask { display: flex; animation: appear .25s var(--ease); }
 .counter b { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -790,3 +795,16 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
   .days .chip { height: 32px; }
   #date-card { padding-top: 16px; padding-bottom: 16px; }
 }
+
+/* ═════════════ Session expired (a joke, after 10+ minutes away) ═════════════ */
+.expired { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+  background: rgb(20 16 24 / .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: fade-in .3s var(--ease) both; }
+.expired[hidden] { display: none; }
+.expired-sheet { max-width: 340px; padding: 26px 22px 22px; animation: appear .45s var(--spring) both; }
+.expired-sheet .title { margin: 6px 0 6px; }
+.expired-sheet .lead { margin-bottom: 20px; }
+.expired-sheet .btn { width: 100%; }
+.expired.bye { animation: fade-out .3s var(--ease) both; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }

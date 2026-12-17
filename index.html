@@ -86,7 +86,7 @@
           <p class="eyebrow">TRO West Lab · Huddle</p>
           <h1 class="headline">Riya’s <em class="accent">birthday</em> huddle</h1>
         </div>
-        <span class="live"><i></i>Live</span>
+        <span class="live"><i></i>Now</span>
       </div>
     </header>
 
@@ -174,10 +174,8 @@
           <span class="eyebrow">Gift B</span>
         </button>
       </div>
+      <p class="caption gifts-hint" id="gifts-hint">Tap a gift to open it</p>
     </div>
-    <footer class="bottom">
-      <p class="caption" id="gifts-hint">Tap a gift to open it</p>
-    </footer>
 
     <!-- The gift arrives as an incoming video call -->
     <div class="call" id="call" hidden>
@@ -201,7 +199,7 @@
 
       <div class="video" id="video" hidden>
         <div class="cam" id="cam"></div>
-        <div class="hud"><span class="pill"><i class="rec"></i><span id="call-timer">00:00</span></span></div>
+        <div class="hud"><img class="hud-av" id="hud-av" src="" alt=""><div class="hud-text"><b id="hud-name"></b><span id="call-timer">00:00</span></div></div>
         <div class="pip" id="pip"><img src="assets/img/riya.webp" alt=""><div class="pip-flowers" id="pip-flowers"></div><span>You</span></div>
         <div class="video-bottom">
           <p class="skip-hint" id="skip-hint">Tap anywhere to skip ahead</p>
@@ -209,7 +207,7 @@
           <div class="choices" id="choices"></div>
           <div class="btn-row reveal-later" id="call-done">
             <button class="btn btn-secondary" id="other-gift" data-tap>Open Gift B</button>
-            <button class="btn btn-primary" id="thanks" data-tap>Thank you</button>
+            <button class="btn btn-primary" id="thanks" data-tap>Thanks! Hang up</button>
           </div>
         </div>
       </div>
@@ -218,7 +216,7 @@
 
   <!-- ───────── 5. Unlimited gifts ───────── -->
   <section class="screen s-feed" id="s-feed" data-module="feed">
-    <div class="counter" id="claimed">
+    <div class="counter waiting" id="claimed">
       <button class="count-btn" id="count-btn" aria-expanded="false" aria-label="Gifts claimed. Tap for the way home">
         <span><b id="claimed-n">0</b> <span id="claimed-word">gifts</span> claimed</span>
         <i class="count-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7M6 9v10.5h4.5V14h3v5.5H18V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
@@ -235,5 +233,14 @@
   </section>
 
   <script type="module" src="js/app.js"></script>
+  <!-- Came back after a long time away: a joke "session expired" check. -->
+  <div class="expired" id="expired" hidden>
+    <div class="sheet expired-sheet" role="dialog" aria-modal="true" aria-labelledby="expired-t">
+      <p class="eyebrow">Hrishi Fisher Scientific</p>
+      <h2 class="title" id="expired-t">Session expired.</h2>
+      <p class="lead">Please confirm you’re still Riya.</p>
+      <button class="btn btn-primary" id="still-me" data-tap>Still me</button>
+    </div>
+  </div>
 </body>
 </html>

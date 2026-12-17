@@ -55,6 +55,7 @@ export function init(a) {
 
 export function enter(id) {
   if (id !== 's-sanctuary') return;
+  app.showMute(); // the huddle is the first screen with music
   const on = () => document.getElementById('s-sanctuary').classList.contains('active');
   setTimeout(() => on() && loopSong(on, { vol: 0.08, gap: 1.5, styles: ['party'] }), 600);
   vibe(on);
@@ -196,6 +197,8 @@ function check(m, d) {
   if (m !== bm || d !== bd) {
     msg.className = 'date-msg';
     msg.textContent = LIES[Math.min(lies++, LIES.length - 1)];
+    // Rejected: un-pick the day so it doesn't look accepted.
+    setTimeout(() => document.querySelectorAll('#days .on').forEach((x) => x.classList.remove('on')), 500);
     sfx.error(); buzz([60, 40, 60]);
     card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
     // The room groans; William has the last word.
