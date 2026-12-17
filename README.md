@@ -4,7 +4,7 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 
 **Live:** https://hrishirajsonar.github.io/riya/
 **Test any day:** https://hrishirajsonar.github.io/riya/?preview=1
-(add `&jump=jackpot`, `&jump=gifts` or `&jump=feed` to skip ahead)
+(add `&jump=jackpot`, `&jump=gifts` or `&jump=feed` to skip ahead; with `&jump=feed&at=995` the feed starts near gift 995, to check the deep notes)
 
 ## The flow
 
@@ -14,7 +14,7 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 | 2 | TRO West Lab birthday huddle: colleagues behind a lab bench post birthday wishes as chat messages while the song plays softly; tap anyone, and William talks back. The birthday question is "sign the birthday logbook" | `js/screens/sanctuary.js` |
 | 3 | Slot-machine jackpot, confetti, fanfare | `js/screens/jackpot.js` |
 | 4 | Gift A / Gift B → an incoming video call that keeps ringing until she answers. Mango or Bun-bun delivers Hrishi's flowers in a short script; she taps "Take the flowers", and tapping the video skips ahead | `js/screens/gifts.js` |
-| 5 | "Two was never enough": an endless gift feed with milestone notes and a card-100 finale | `js/screens/feed.js` |
+| 5 | "One gift was never enough" (or "Two gifts…" if she opened both): an endless feed of quiet gift rows, with loud notes from Hrishi at 10, 25, 40, 60, 80, 100, 101, 200, 500 and a last note at 1000 | `js/screens/feed.js` |
 
 `js/app.js` is the tiny router: each screen is a full-viewport `<section>`, and the
 active one gets the `.active` class. The CSS in `css/style.css` handles the transitions.
@@ -26,7 +26,13 @@ Everything personal is in **`js/config.js`**:
 - `birthday` and `unlockDays`: the site opens on the birthday and stays open for 30 days.
   Once it's unlocked on a device, it stays unlocked there (localStorage).
 - `allowPreview`: set to `false` to disable `?preview=1`.
-- `MILESTONES`: the special cards in the feed (cards 10, 25, 40, 60, 80, 100). Change the text or the positions freely.
+- `MILESTONES`: the notes in the feed and the gift number each appears at. Change the text or the positions freely; after the last one there are only gifts.
+
+### How the feed is designed to be read
+
+- **Gifts are texture, notes are signal.** Gifts are short, light, identical rows. Notes break every pattern at once (size, dark colour, serif voice, red seal, space around them), so the eye spots one before it reads it.
+- **The goal stays in sight.** The counter says "Next note in N" and glows three gifts before one.
+- **You can hear it coming.** Each gift plucks a note on the song's pentatonic scale, one step higher as the next note gets closer. Notes get their own music-box chord, and the song ducks under every cue. At gift 1000 the music stops for good and a bare phrase plays in the silence.
   `finale: true` gives a card the confetti burst (card 100).
 
 Captions, animal names and gift names for the procedural feed are at the top of `js/screens/feed.js`.

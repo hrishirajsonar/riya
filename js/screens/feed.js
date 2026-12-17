@@ -1,4 +1,11 @@
-// Screen 5: "Okay I lied, there are unlimited gifts."
+// Screen 5: "One gift was never enough. There are unlimited gifts."
+//
+// Design: gifts are quiet, compact, light rows (the texture). Notes from
+// Hrishi break every pattern at once: full size, dark, a different typeface,
+// a red seal, extra space around them. The eye finds the odd one out before
+// it has to look (the isolation effect). The counter says how many gifts
+// until the next note, and every gift plucks a slightly higher note as it
+// gets closer, so the next note is always something she is about to reach.
 // An endless feed built procedurally from a small bundled art set:
 //   ~48 animals × ~46 gifts × ~37 names × ~26 caption templates
 // → millions of combinations, zero network requests after load.
@@ -8,7 +15,7 @@
 // in CSS lets the browser skip rendering cards that are off-screen.
 import confetti from '../../vendor/confetti.js';
 import { MILESTONES } from '../config.js';
-import { sfx, buzz, loopSong } from '../audio.js';
+import { sfx, buzz, loopSong, feedSfx } from '../audio.js';
 
 const ANIMALS = Object.entries({
   rabbit_face: 'bunny', cow_face: 'cow', baby_chick: 'chick', dog_face: 'puppy', cat_face: 'kitten',
@@ -48,6 +55,10 @@ const TINTS = ['#fde2e4', '#e2ecfb', '#e3f3e6', '#fcefd3', '#ebe5fb', '#fbe6d9',
 const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+// "an owl", "a puppy"; "butterflies", "mice", "sheep"
+const an = (w) => (/^(?!uni)[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const IRREGULAR = { mouse: 'mice', sheep: 'sheep', deer: 'deer', octopus: 'octopuses', fox: 'foxes', 'baby chick': 'baby chicks' };
+const plural = (w) => IRREGULAR[w] || (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
 
 // Caption templates: (name, animal, gift, card number) → HTML
 const T = [
@@ -55,27 +66,27 @@ const T = [
   (n, a, g) => `<b>${n}</b> the ${a} walked ${r(3, 900)} km to bring you ${g}.`,
   (n, a, g) => `This ${a} sold its favourite rock to afford ${g}.`,
   (n, a, g) => `<b>${n}</b> says ${g} is “from all of us”. It is only from ${n}.`,
-  (n, a, g) => `A ${a} named <b>${n}</b> rehearsed handing you ${g} for ${r(2, 40)} hours.`,
+  (n, a, g) => `${cap(an(a))} named <b>${n}</b> rehearsed handing you ${g} for ${r(2, 40)} hours.`,
   (n, a) => `<b>${n}</b> the ${a} says happy birthday and also that you look great today.`,
   (n, a, g) => `Delivery for Riya: ${g}. Courier: one (1) ${a}.`,
-  (n, a, g) => `<b>${n}</b> heard you don’t eat ${a}s. ${cap(g)} is the thank-you.`,
+  (n, a, g) => `<b>${n}</b> heard you don’t eat ${plural(a)}. ${cap(g)} is the thank-you.`,
   (n, a, g) => `${cap(g)}, hand-picked by a very nervous ${a}.`,
   (n, a, g) => `<b>${n}</b> tried to wrap ${g}. ${n} does not have thumbs.`,
   (n, a, g) => `The ${a} union voted unanimously: Riya gets ${g}.`,
   (n, a, g) => `<b>${n}</b> the ${a} is not leaving until you accept ${g}.`,
-  (n, a, g) => `${cap(g)} from a ${a} who’s been waiting since ${pick(MONTHS)}.`,
+  (n, a, g) => `${cap(g)} from ${an(a)} who’s been waiting since ${pick(MONTHS)}.`,
   (n, a, g) => `<b>${n}</b> heard it was your birthday and panic-bought ${g}.`,
   (n, a, g) => `${cap(g)}. No reason. Okay, one reason: it’s your birthday.`,
   (n, a) => `This ${a} would fight for you. It has never fought before.`,
   (n, a) => `<b>${n}</b> the ${a} is ${r(97, 100)}% sure you’re the best person in the building.`,
   (n, a, g, i) => `Gift #${i}: ${g}. Gift #${i + 1} is already on its way.`,
   (n, a, g) => `<b>${n}</b> brought ${g} and a speech. You were spared the speech.`,
-  (n, a, g) => `A ${a} carried ${g} up ${r(4, 60)} flights of stairs for you.`,
+  (n, a, g) => `${cap(an(a))} carried ${g} up ${r(4, 60)} flights of stairs for you.`,
   (n, a) => `<b>${n}</b> the ${a} rates your birthday ${r(11, 15)}/10.`,
   (n, a, g) => `${cap(g)} from <b>${n}</b>, who is still recovering from meeting you.`,
   (n, a, g) => `Legally, this ${a} has to give you ${g}. Emotionally, it wanted to.`,
   (n, a, g) => `<b>${n}</b> heard you love to fight, so ${n} brought ${g} as a peace offering.`,
-  (n, a, g, i) => `Riya fact #${i}: ${a}s think you’re iconic. Evidence: ${g}.`,
+  (n, a, g, i) => `Riya fact #${i}: ${plural(a)} think you’re iconic. Evidence: ${g}.`,
   (n, a, g) => `<b>${n}</b> the ${a} misses you already, and you haven’t even left. Here’s ${g}.`,
 ];
 
@@ -90,42 +101,69 @@ function bag(items) {
 }
 const nextAnimal = bag(ANIMALS), nextGift = bag(GIFTS), nextName = bag(NAMES), nextT = bag(T), nextTint = bag(TINTS);
 
-let screen, feedEl, count = 0, claimed = 0, seenObs, moreObs;
+let app, screen, feedEl, count = 0, claimed = 0, seenMax = 0, seenObs, moreObs, song = null;
 const milestones = new Map(MILESTONES.map((m) => [m.at, m]));
+const NOTE_AT = MILESTONES.map((m) => m.at).sort((a, b) => a - b);
+const LAST_AT = NOTE_AT[NOTE_AT.length - 1];
 
-export function init() {
+export function init(a) {
+  app = a;
   screen = document.getElementById('s-feed');
   feedEl = document.getElementById('feed');
 
-  // Fade cards in + count them as "claimed" when half-visible.
+  // Cards come alive (and count as claimed) when half-visible.
   seenObs = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      e.target.classList.add('seen');
-      seenObs.unobserve(e.target);
+      const el = e.target;
+      el.classList.add('seen');
+      seenObs.unobserve(el);
+      seenMax = Math.max(seenMax, +el.dataset.i);
       bumpCounter();
-      if (e.target.classList.contains('finale')) celebrate();
-      if (e.target.classList.contains('golden') || e.target.classList.contains('legendary')) {
-        sfx.success(); buzz([20, 40, 20]);
-      } else if (e.target.classList.contains('rare')) sfx.coin();
+      cue(el);
     }
   }, { root: screen, threshold: 0.45 });
 
   // Load more when the sentinel comes within ~1.5 screens of view.
   moreObs = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) addCards(8);
+    if (!entries[0].isIntersecting) return;
+    addCards(10);
+    // Gift rows are short: if the end is still in range, look again.
+    const end = entries[0].target;
+    moreObs.unobserve(end); requestAnimationFrame(() => moreObs.observe(end));
   }, { root: screen, rootMargin: '0px 0px 1200px 0px' });
 
   feedEl.addEventListener('click', onCardTap);
 }
 
 export function enter() {
+  // The opener depends on what she did: opened one gift, or both.
+  const both = app.giftsOpened === 2;
+  document.getElementById('twist-1').innerHTML = both ? 'Two gifts were never&nbsp;enough.' : 'One gift was never&nbsp;enough.';
   if (count === 0) {
-    addCards(8);
+    // Preview only: &at=995 starts the feed near gift 995, to check the deep notes.
+    const at = app.preview && +new URLSearchParams(location.search).get('at');
+    if (at > 1) count = seenMax = claimed = at - 1;
+    addCards(10);
     moreObs.observe(document.getElementById('sentinel'));
-    // Happy Birthday plays softly on repeat, starting after the "Okay, I lied" reveal.
-    setTimeout(() => loopSong(() => screen.classList.contains('active')), 2600);
+    updateNext();
+    // Happy Birthday plays softly on repeat, starting after the opener.
+    setTimeout(() => { song = loopSong(() => screen.classList.contains('active')); }, 2600);
   }
+}
+
+// Sound and touch for each card as it arrives: a mix, not a pile-up.
+function cue(el) {
+  const c = el.classList;
+  if (c.contains('last')) { song?.stop(); setTimeout(feedSfx.last, 900); buzz([30, 80, 30]); return; }
+  if (c.contains('finale')) { song?.duck(3.5); celebrate(); return; }
+  if (c.contains('aside')) { song?.duck(1.4); (+el.dataset.i >= 500 ? feedSfx.deadpan : feedSfx.huh)(); buzz(40); return; }
+  if (c.contains('note') || c.contains('golden')) { song?.duck(2); feedSfx.note(); buzz([20, 40, 20]); return; }
+  if (c.contains('legendary')) { song?.duck(1.2); sfx.success(); buzz([20, 40, 20]); return; }
+  if (c.contains('rare')) { sfx.coin(); return; }
+  const i = +el.dataset.i, prev = NOTE_AT.filter((n) => n < i).pop() || 0, next = NOTE_AT.find((n) => n > i);
+  if (next) feedSfx.step((i - prev) / (next - prev));
+  else feedSfx.step(0.2);
 }
 
 function bumpCounter() {
@@ -133,6 +171,18 @@ function bumpCounter() {
   const box = document.getElementById('claimed');
   document.getElementById('claimed-n').textContent = claimed;
   box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
+  updateNext();
+}
+
+// "Next note in 4": the goal is always in sight, and closes in as she scrolls.
+function updateNext() {
+  const el = document.getElementById('next-note');
+  const next = NOTE_AT.find((n) => n > seenMax);
+  const box = document.getElementById('claimed');
+  if (!next) { el.textContent = seenMax >= LAST_AT ? 'No more notes' : ''; box.classList.remove('close'); return; }
+  const n = next - seenMax;
+  el.textContent = n === 1 ? 'Next one’s a note' : `Next note in ${n}`;
+  box.classList.toggle('close', n <= 3);
 }
 
 function addCards(n) {
@@ -140,7 +190,8 @@ function addCards(n) {
   for (let k = 0; k < n; k++) {
     count++;
     const m = milestones.get(count);
-    const el = m ? milestoneCard(m) : giftCard(count);
+    const el = m ? noteCard(m) : giftCard(count);
+    el.dataset.i = count;
     seenObs.observe(el);
     frag.append(el);
   }
@@ -152,34 +203,33 @@ function giftCard(i) {
   const tier = i > 3 && roll < 1 / 60 ? 'legendary' : i > 3 && roll < 1 / 10 ? 'rare' : 'common';
   const [aFile, aName] = nextAnimal();
   const [gFile, gName] = tier === 'legendary' ? pick(LEGENDARY) : nextGift();
-  const second = Math.random() < 0.55 ? nextGift()[0] : null;
   const name = nextName();
   let caption = nextT()(name, aName, gName, i);
   if (tier === 'legendary') caption = `Legendary drop. <b>${name}</b> the ${aName} brought ${gName}. This happens to 1 in 60 people. Well, 1 person.`;
 
   const el = document.createElement('article');
-  el.className = `card ${tier}`;
+  el.className = `card gift ${tier}`;
   el.style.setProperty('--tint', nextTint());
   el.innerHTML = `
-    <div class="card-top"><span class="tag">Gift ${String(i).padStart(3, '0')}</span><span class="tag">${tier === 'common' ? 'For Riya' : tier === 'rare' ? 'Rare' : 'Legendary'}</span></div>
     <div class="card-art">
-      <div class="disc"></div>
       <img class="a" src="assets/emoji/${aFile}.webp" alt="${aName}" loading="lazy">
-      <img class="g g1" src="assets/emoji/${gFile}.webp" alt="" loading="lazy">
-      ${second ? `<img class="g g2" src="assets/emoji/${second}.webp" alt="" loading="lazy">` : ''}
+      <img class="g" src="assets/emoji/${gFile}.webp" alt="" loading="lazy">
     </div>
-    <p class="card-cap">${caption}</p>`;
+    <div class="card-body">
+      <span class="tag">Gift ${i}${tier === 'common' ? '' : tier === 'rare' ? ' · Rare' : ' · Legendary'}</span>
+      <p class="card-cap">${caption}</p>
+    </div>`;
   return el;
 }
 
-function milestoneCard(m) {
+function noteCard(m) {
   const el = document.createElement('article');
   el.className = `card ${m.style}${m.finale ? ' finale' : ''}`;
   el.innerHTML = `
-    <div class="card-top"><span class="tag">${m.label || (m.style === 'golden' ? 'Golden card' : 'A note')}</span></div>
+    <span class="seal">${m.label || (m.style === 'golden' ? 'Golden card' : 'A note from Hrishi')}</span>
     <img src="assets/emoji/${m.emoji}.webp" alt="">
     <h3>${m.title}</h3>
-    <p>${m.body}</p>
+    ${m.body ? `<p>${m.body}</p>` : ''}
     ${m.small ? `<small>${m.small}</small>` : ''}`;
   return el;
 }
@@ -195,7 +245,7 @@ function onCardTap(e) {
   sfx.pop(); buzz(10);
 }
 
-// Card 100: a confetti burst and the fanfare when it scrolls into view.
+// Gift 100: the fanfare and a confetti burst.
 function celebrate() {
   sfx.brass(); buzz([80, 50, 200]);
   const colors = ['#e2231a', '#e7a52f', '#ffb3d9', '#8fc9ff', '#7fd6a8'];

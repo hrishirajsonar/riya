@@ -160,26 +160,74 @@ export function birthdaySong({ start = 0, beat = 0.36, vol = 0.22, out = master 
 // Loop the song quietly while `isOn()` stays true (the lab huddle, the gift feed).
 // It plays through its own volume bus, so it fades out the moment `isOn()`
 // turns false instead of finishing the verse over the next screen.
+// Returns a small mixer handle: duck(seconds) dips the song under a sound
+// cue (like a radio host talking over music), stop() fades it out for good.
 export function loopSong(isOn, { gap = 2.5, vol = 0.13 } = {}) {
-  if (!ctx) return;
+  const handle = { duck() {}, stop() {} };
+  if (!ctx) return handle;
   const bus = ctx.createGain();
   bus.connect(master);
-  let next = null;
+  let next = null, stopped = false;
+  const on = () => !stopped && isOn();
   const play = () => {
-    if (!isOn()) return;
+    if (!on()) return;
     if (document.hidden) { next = setTimeout(play, 1000); return; }
     if (ctx.state === 'suspended') ctx.resume();
     const dur = birthdaySong({ beat: 0.42, vol, out: bus });
     next = setTimeout(play, (dur + gap) * 1000);
   };
   const watch = setInterval(() => {
-    if (isOn()) return;
+    if (on()) return;
     clearInterval(watch); clearTimeout(next);
-    bus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
-    setTimeout(() => bus.disconnect(), 1500);
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setTargetAtTime(0.0001, ctx.currentTime, stopped ? 0.6 : 0.15);
+    setTimeout(() => bus.disconnect(), 4000);
   }, 250);
+  handle.duck = (secs = 1.6) => {
+    const t = ctx.currentTime, g = bus.gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.25, t, 0.05);        // about -12 dB, fast
+    g.setTargetAtTime(1, t + secs, 0.4);     // and a slow, unnoticed return
+  };
+  handle.stop = () => { stopped = true; };
   play();
+  return handle;
 }
+
+// ── Feed cues ────────────────────────────────────────────────
+// Every gift gets a tiny pluck on the C major pentatonic (the song's key, so
+// it never clashes). Each pluck is one step higher than the last, so the
+// pitch climbs as a note gets closer: you can hear the next note coming.
+// Rapid scrolling is thinned out so it stays a sparkle, not a machine gun.
+const PENTA = [3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27];
+let lastStep = 0;
+export const feedSfx = {
+  step(progress) { // 0 → just after a note, 1 → the next note is here
+    if (!ctx || ctx.currentTime - lastStep < 0.09) return;
+    lastStep = ctx.currentTime;
+    const s = PENTA[Math.min(PENTA.length - 1, Math.round(progress * (PENTA.length - 1)))];
+    note(N(s), 0, 0.18, { type: 'sine', vol: 0.05 });
+    note(N(s + 12), 0, 0.06, { type: 'triangle', vol: 0.015 });
+  },
+  // A note from Hrishi: a music-box spread of Cmaj9, distinct from everything else.
+  note() {
+    [[3, 0], [10, .07], [14, .14], [17, .21], [22, .3]].forEach(([s, t]) => {
+      note(N(s), t, 1.2, { type: 'sine', vol: 0.12 });
+      note(N(s + 12), t, 0.25, { type: 'triangle', vol: 0.03 });
+    });
+  },
+  // Gift 200, "Are you crazy?": a slide-whistle double take.
+  huh() { note(N(15), 0, 0.22, { type: 'sine', vol: 0.12, glideTo: N(3) }); note(N(3), 0.26, 0.28, { type: 'sine', vol: 0.12, glideTo: N(15) }); },
+  // Gift 500, "Seriously?": two flat, unimpressed notes.
+  deadpan() { note(N(-2), 0, 0.22, { type: 'triangle', vol: 0.16 }); note(N(-9), 0.3, 0.5, { type: 'triangle', vol: 0.16 }); },
+  // Gift 1000: the music has already stopped. A slow, bare phrase alone in the silence.
+  last() {
+    [[10, 0, 1], [12, .5, 1], [15, 1, 1.4], [22, 1.9, 2.6]].forEach(([s, t, d]) => {
+      note(N(s), t, d, { type: 'sine', vol: 0.13 });
+      note(N(s - 24), t, d, { type: 'sine', vol: 0.04 });
+    });
+  },
+};
 
 // ── Character voices (Mango, Bun-bun) and the party horn ─────
 // One synth voice: oscillator → low-pass filter → envelope, with an optional

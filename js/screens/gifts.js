@@ -74,7 +74,7 @@ export function init(a) {
     hangUp();
     open(current === 'a' ? 'b' : 'a');
   });
-  document.getElementById('thanks').addEventListener('click', () => { hangUp(); app.go('feed'); });
+  document.getElementById('thanks').addEventListener('click', () => { hangUp(); app.giftsOpened = opened.size; app.go('feed'); });
   // Tap anywhere on the video (not on a button) to skip to the next line.
   document.getElementById('video').addEventListener('click', (e) => {
     if (e.target.closest('button') || !skip) return;
