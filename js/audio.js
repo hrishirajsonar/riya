@@ -198,6 +198,8 @@ export const animal = {
   pig()   { [0, 0.13, 0.26].forEach((s) => voice({ f0: 180, f1: 120, start: s, dur: 0.1, cutoff: 900, vol: 0.28 })); },
   dog()   { [0, 0.22].forEach((s) => voice({ f0: 420, f1: 260, start: s, dur: 0.13, cutoff: 1500, vol: 0.25 })); },
   chick() { [0, 0.12, 0.24].forEach((s) => voice({ f0: 2600, f1: 3400, start: s, dur: 0.08, type: 'sine', vol: 0.12 })); },
+  owl()   { [0, 0.42].forEach((s, i) => voice({ f0: 400 - i * 30, f1: 340 - i * 30, start: s, dur: 0.32, type: 'sine', cutoff: 900, vol: 0.3 })); },
+  frog()  { [0, 0.09].forEach((s) => voice({ f0: 160, f1: 240, start: s, dur: 0.08, type: 'square', cutoff: 1100, vol: 0.2 })); },
   bunny() { voice({ f0: 1700, f1: 2300, dur: 0.12, type: 'triangle', vol: 0.12 }); voice({ f0: 1900, f1: 2600, start: 0.14, dur: 0.1, type: 'triangle', vol: 0.1 }); },
 };
 

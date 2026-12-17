@@ -32,8 +32,8 @@
       <div class="badge" id="badge">
         <div class="photo-wrap">
           <img src="assets/img/riya.webp" alt="" class="photo" width="390" height="518">
-          <div class="scanline"></div>
-          <div class="stamp">Verified</div>
+          <div class="faceid" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scanline"></span></div>
+          <div class="okmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         </div>
         <div class="badge-strip">Employee</div>
       </div>
@@ -48,35 +48,62 @@
           <button class="btn btn-primary" id="yes" data-tap>Yes</button>
         </div>
       </div>
-      <ol class="scan-log" id="scan-log" aria-live="polite"></ol>
+      <div class="sheet scan-panel" id="scan-panel" aria-live="polite">
+        <div class="scan-head">
+          <span class="headline" id="scan-title">Verifying identity</span>
+          <span class="caption" id="scan-pct">0%</span>
+        </div>
+        <div class="scan-progress"><i id="scan-bar"></i></div>
+        <ol class="scan-rows" id="scan-rows"></ol>
+      </div>
     </footer>
   </section>
 
   <section class="screen s-getout" id="s-getout" data-module="verify">
     <div class="stage center">
+      <div class="hero-emoji"><img src="assets/emoji/locked.webp" alt=""></div>
       <p class="eyebrow accent">Access denied</p>
-      <h1 class="display">Get out.</h1>
-      <p class="lead">This incident has been reported to Hrishi&nbsp;Fisher&nbsp;Security.</p>
+      <h1 class="title">This portal is reserved for one&nbsp;person.</h1>
+      <p class="lead">Unless you’re Riya, in which case: nice try. We’d recognise that face anywhere.</p>
+      <dl class="incident">
+        <div><dt>Incident</dt><dd>HFS-1712</dd></div>
+        <div><dt>Reason</dt><dd>Claims not to be Riya</dd></div>
+        <div><dt>Severity</dt><dd>Mild heartbreak</dd></div>
+        <div><dt>Logged by</dt><dd>Hrishi Fisher Security</dd></div>
+      </dl>
     </div>
     <footer class="bottom">
-      <button class="btn btn-text" id="back-in">Okay fine, it’s me</button>
+      <button class="btn btn-primary btn-wide" id="back-in" data-tap>Okay fine, it’s me</button>
+      <p class="caption">We’ll pretend this never happened.</p>
     </footer>
   </section>
 
   <!-- ───────── 2. Sanctuary + date gate ───────── -->
   <section class="screen s-sanctuary" id="s-sanctuary" data-module="sanctuary">
     <header class="top">
-      <div class="banner">
-        <p class="eyebrow">Meeting in session</p>
-        <strong class="headline">Riya <em class="accent">Fan Club</em></strong>
-        <p class="caption">Membership: everyone she didn’t eat</p>
+      <div class="slide" id="slide">
+        <div class="slide-head">
+          <span class="eyebrow">Riya Fan Club · Board meeting</span>
+          <span class="live"><i></i>Live</span>
+        </div>
+        <ol class="agenda" id="agenda">
+          <li class="done">Confirm it’s really her</li>
+          <li class="now">Confirm the birthday</li>
+          <li>Celebrate her, generously</li>
+        </ol>
       </div>
     </header>
 
-    <div class="meadow" id="meadow" aria-hidden="true"></div>
+    <div class="boardroom" id="boardroom" aria-hidden="true">
+      <div class="seats" id="seats"></div>
+      <div class="table">
+        <div class="props"><img class="prop-mug" src="assets/emoji/hot_beverage.webp" alt=""><img class="prop-laptop" src="assets/emoji/laptop.webp" alt=""><img class="prop-clip" src="assets/emoji/clipboard.webp" alt=""></div>
+        <div class="plates" id="plates"></div>
+      </div>
+    </div>
 
     <div class="sheet" id="date-card">
-      <p class="eyebrow">Security question 2 of 2</p>
+      <p class="eyebrow">Agenda item 2 · For the minutes</p>
       <h2 class="title" id="date-q">When’s your birthday?</h2>
       <div class="chips months" id="months"></div>
       <div class="chips days" id="days" hidden></div>

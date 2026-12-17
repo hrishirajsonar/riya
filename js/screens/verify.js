@@ -1,50 +1,65 @@
-// Screen 1: "Are you Riya?" + fake biometric scan, and the "Get out." screen.
+// Screen 1: "Are you Riya?" → Face ID-style identity check, plus the
+// "Access denied" screen for anyone who taps No.
 import { sfx, buzz } from '../audio.js';
 
-const SCAN = [
-  { label: 'Scanning face', result: 'match' },
-  { label: 'Beauty levels', result: 'off the charts' },
-  { label: 'Aggression levels', result: 'also off the charts' },
-  { label: 'Vegetarian status', result: 'confirmed' },
+// Each check: label, result, how long it "thinks" (ms).
+const CHECKS = [
+  { k: 'Face match', v: '99.9%', ms: 900 },
+  { k: 'Smile', v: 'Dangerously good', ms: 800 },
+  { k: 'Fighting spirit', v: 'Fully intact', ms: 800 },
+  { k: 'Diet', v: 'Vegetarian', ms: 700 },
 ];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-let app;
+let app, busy = false;
 
 export function init(a) {
   app = a;
   const screen = document.getElementById('s-verify');
   document.getElementById('yes').addEventListener('click', () => runScan(screen));
-  document.getElementById('no').addEventListener('click', () => { buzz([30, 40, 30]); app.go('getout'); });
-  document.getElementById('back-in').addEventListener('click', () => app.go('verify'));
+  document.getElementById('no').addEventListener('click', () => { sfx.error(); buzz([30, 40, 30]); app.go('getout'); });
+  document.getElementById('back-in').addEventListener('click', () => { sfx.chime(); app.go('verify'); });
 }
 
 async function runScan(screen) {
+  if (busy) return;
+  busy = true;
   const badge = document.getElementById('badge');
-  const log = document.getElementById('scan-log');
-  log.innerHTML = '';
+  const rows = document.getElementById('scan-rows');
+  const bar = document.getElementById('scan-bar');
+  const pct = document.getElementById('scan-pct');
+  const title = document.getElementById('scan-title');
+
+  rows.innerHTML = CHECKS.map((c) =>
+    `<li><span class="dot"></span><span class="k">${c.k}</span><span class="v">${c.v}</span></li>`).join('');
   screen.classList.add('is-scanning');
   badge.classList.add('scanning');
+  sfx.whoosh();
 
-  for (const step of SCAN) {
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="k">${step.label}</span><span class="bar"><i></i></span>`;
-    log.append(li);
-    await wait(30);
-    li.querySelector('i').style.width = '100%';
-    for (let k = 0; k < 6; k++) { sfx.tick(); await wait(110); }
-    li.lastElementChild.outerHTML = `<span class="v">${step.result}</span>`;
-    sfx.pop();
-    await wait(250);
+  const items = [...rows.children];
+  for (let i = 0; i < CHECKS.length; i++) {
+    const li = items[i];
+    li.classList.add('busy');
+    const start = i / CHECKS.length, end = (i + 1) / CHECKS.length;
+    const steps = Math.round(CHECKS[i].ms / 120);
+    for (let s = 1; s <= steps; s++) {
+      const p = start + (end - start) * (s / steps);
+      bar.style.width = `${p * 100}%`;
+      pct.textContent = `${Math.round(p * 100)}%`;
+      sfx.tick();
+      await wait(120);
+    }
+    li.classList.replace('busy', 'ok');
+    sfx.pop(); buzz(6);
+    await wait(160);
   }
 
-  badge.classList.remove('scanning');
-  badge.classList.add('stamped');
-  sfx.stamp(); buzz(40);
-  const done = document.createElement('li');
-  done.innerHTML = '<span class="done">Identity confirmed. Hi, Riya.</span>';
-  log.append(done);
-  sfx.chime();
-  await wait(1300);
+  badge.classList.replace('scanning', 'verified');
+  title.textContent = 'Identity confirmed';
+  screen.classList.add('is-verified');
+  sfx.success(); buzz([20, 30, 20]);
+  await wait(500);
+  title.textContent = 'Welcome, Riya.';
+  await wait(1100);
   app.go('sanctuary');
 }
