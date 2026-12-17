@@ -5,7 +5,7 @@ import { sfx, buzz } from '../audio.js';
 // Each check: label, result, how long it "thinks" (ms).
 const CHECKS = [
   { k: 'Face match', v: '99.9%', ms: 800 },
-  { k: 'Appearance', v: 'Okay-ish. Beautiful in goggles.', ms: 900 },
+  { k: 'Appearance', v: 'Above calibration range', ms: 1700 }, // too high to measure; the long pause sets it up
   { k: 'Lab skills', v: 'Knows where everything is', ms: 700 },
   { k: 'Logbooks', v: 'Signed, dated, reviewed', ms: 700 },
   { k: 'Fighting spirit', v: 'Fully intact', ms: 700 },
