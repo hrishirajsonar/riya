@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ef">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Identity Verification · Hrishi Fisher Scientific</title>
+  <meta property="og:title" content="Hrishi Fisher Scientific · Identity Verification">
+  <meta property="og:description" content="Action required: please verify your identity.">
+  <link rel="icon" href="assets/emoji/wrapped_gift.webp">
+  <link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button id="mute" class="mute" aria-label="Mute" hidden>🔊</button>
+
+  <!-- ───────── 1. Identity check ───────── -->
+  <section class="screen s-verify" id="s-verify" data-module="verify">
+    <header class="brand">
+      <div class="logo" aria-label="Hrishi Fisher Scientific">
+        <span class="logo-top">Hrishi<span class="logo-gap"></span>Fisher</span>
+        <span class="logo-bottom">SCIENTIFIC</span>
+      </div>
+      <p class="portal">Internal Identity Verification Portal <span>v2.3</span></p>
+    </header>
+
+    <div class="badge" id="badge">
+      <div class="clip"></div>
+      <div class="photo-wrap">
+        <img src="assets/img/riya.webp" alt="" class="photo" width="390" height="518">
+        <div class="scanline"></div>
+        <div class="stamp">VERIFIED</div>
+      </div>
+      <div class="bubble" id="bubble"></div>
+      <div class="badge-strip">EMPLOYEE</div>
+    </div>
+
+    <div class="ask" id="ask">
+      <h1>Are you Riya?</h1>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="yes" data-tap>Yes</button>
+        <button class="btn btn-ghost" id="no" data-tap>No</button>
+      </div>
+    </div>
+
+    <ol class="scan-log" id="scan-log" aria-live="polite"></ol>
+  </section>
+
+  <section class="screen s-getout" id="s-getout" data-module="verify">
+    <div class="getout-inner">
+      <p class="getout-code">ERROR 403 · NOT RIYA</p>
+      <h1 class="getout-title">Get out.</h1>
+      <p class="getout-sub">This incident has been reported to Hrishi Fisher Security.</p>
+    </div>
+    <button class="sneaky" id="back-in">…okay fine, it’s me</button>
+  </section>
+
+  <!-- ───────── 2. Sanctuary + date gate ───────── -->
+  <section class="screen s-sanctuary" id="s-sanctuary" data-module="sanctuary">
+    <div class="meadow" id="meadow" aria-hidden="true"></div>
+    <div class="banner"><span>We are happy because</span><b>Riya doesn’t eat us</b></div>
+
+    <div class="date-card" id="date-card">
+      <p class="step-label">Security question 2 of 2</p>
+      <h2 id="date-q">When’s your birthday?</h2>
+      <div class="chips months" id="months"></div>
+      <div class="chips days" id="days" hidden></div>
+      <div class="date-foot">
+        <button class="pill-back" id="date-back" hidden>‹ Month</button>
+        <p class="date-msg" id="date-msg" aria-live="assertive"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen s-locked" id="s-locked" data-module="sanctuary">
+    <div class="locked-inner">
+      <img src="assets/emoji/sloth.webp" alt="" class="locked-emoji">
+      <h1>Hi Riya,<br>come back on your birthday again.</h1>
+      <p class="locked-sub">The animals are saving the party for you.</p>
+      <div class="countdown" id="countdown"></div>
+    </div>
+  </section>
+
+  <!-- ───────── 3. Jackpot ───────── -->
+  <section class="screen s-jackpot" id="s-jackpot" data-module="jackpot">
+    <div class="spot spot-1"></div><div class="spot spot-2"></div><div class="spot spot-3"></div>
+    <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+    <div class="jackpot-inner">
+      <p class="jp-kicker" id="jp-kicker">Spinning your luck…</p>
+      <div class="slot" id="slot">
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+      </div>
+      <h1 class="jp-title" id="jp-title">Happy Birthday,<br><span>Riya!</span></h1>
+      <button class="btn btn-glow" id="choose-gift" data-tap>Choose your gift</button>
+    </div>
+    <canvas class="fx" id="jp-canvas"></canvas>
+  </section>
+
+  <!-- ───────── 4. Gift choice ───────── -->
+  <section class="screen s-gifts" id="s-gifts" data-module="gifts">
+    <div class="gifts-inner">
+      <p class="step-label">Your gift is ready</p>
+      <h2>Pick one. Choose wisely.</h2>
+      <div class="boxes">
+        <button class="gift gift-a" data-gift="a" aria-label="Option A">
+          <span class="lid"></span><span class="body"></span><span class="tag">A</span>
+        </button>
+        <button class="gift gift-b" data-gift="b" aria-label="Option B">
+          <span class="lid"></span><span class="body"></span><span class="tag">B</span>
+        </button>
+      </div>
+      <p class="gifts-hint" id="gifts-hint">Tap a box</p>
+    </div>
+
+    <div class="reveal" id="reveal" hidden>
+      <div class="rays"></div>
+      <div class="giver" id="giver"></div>
+      <p class="reveal-cap" id="reveal-cap"></p>
+      <div class="reveal-actions">
+        <button class="btn btn-ghost light" id="other-gift" data-tap>Open the other one</button>
+        <button class="btn btn-primary" id="thanks" data-tap>Thank you! 💐</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 5. Unlimited gifts ───────── -->
+  <section class="screen s-feed" id="s-feed" data-module="feed">
+    <div class="claimed" id="claimed">🎁 <b id="claimed-n">0</b> gifts claimed</div>
+    <div class="twist">
+      <p class="twist-1">Okay, I lied.</p>
+      <p class="twist-2">There are <em>unlimited</em> gifts.</p>
+      <p class="twist-hint">scroll ↓</p>
+    </div>
+    <div class="feed" id="feed"></div>
+    <div class="sentinel" id="sentinel"></div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
