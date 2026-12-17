@@ -587,11 +587,24 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 .s-feed { display: block; padding: 0; overflow-y: auto; scroll-snap-type: y proximity; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .counter {
   position: sticky; z-index: 5; top: calc(14px + var(--safe-top));
-  width: max-content; margin: calc(14px + var(--safe-top)) auto 0; height: 40px; padding: 0 16px;
-  display: flex; align-items: center; gap: 6px;
+  width: max-content; margin: calc(14px + var(--safe-top)) auto 0; height: 40px;
+  display: flex; align-items: center;
   border-radius: 999px; background: var(--ink); color: #fff;
   font: var(--t-caption); font-size: .875rem; box-shadow: var(--shadow);
 }
+/* the pill is a button: the house icon says "tap me, this is the way home" */
+.count-btn { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 16px; color: inherit; font: inherit; }
+.count-home { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(255 255 255 / .14); transition: background-color .2s; }
+.count-home svg { width: 16px; height: 16px; }
+.count-btn:active .count-home { background: rgb(255 255 255 / .28); }
+/* tapped: the pill asks in place, no menu */
+.count-ask { display: none; align-items: center; gap: 6px; height: 40px; padding: 0 5px 0 16px; }
+.count-ask span { font-weight: 600; margin-right: 4px; }
+.count-ask button { height: 30px; padding: 0 14px; border-radius: 999px; font: 600 .8125rem/1 var(--font); color: #fff; }
+#home-yes { background: var(--accent); }
+#home-no { background: rgb(255 255 255 / .14); }
+.counter.asking .count-btn { display: none; }
+.counter.asking .count-ask { display: flex; animation: appear .25s var(--ease); }
 .counter b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .counter.bump b { animation: bump .3s var(--spring); }
 @keyframes bump { 50% { transform: scale(1.35); } }
@@ -705,6 +718,19 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 .card.aside p { font: var(--t-body); font-size: 1.25rem; margin-top: 8px; }
 .card.note small, .card.golden small, .card.aside small, .card.last small { display: block; margin-top: 12px; font: var(--t-caption); }
 .card.note small, .card.aside small { color: rgb(255 236 210 / .6); }
+
+/* the way home, at the foot of every note: a quiet gold pill in the note's own colours */
+.note-home {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; height: 38px; padding: 0 16px 0 13px;
+  border-radius: 999px; font: 600 .875rem/1 var(--font); letter-spacing: .01em;
+  color: #f1c97a; box-shadow: inset 0 0 0 1px rgb(241 201 122 / .45); background: rgb(241 201 122 / .06);
+  transition: background-color .2s, transform .15s var(--spring);
+}
+.note-home svg { width: 16px; height: 16px; flex: none; }
+.note-home:active { transform: scale(.96); background: rgb(241 201 122 / .18); }
+.card.golden .note-home { color: #5c3a03; box-shadow: inset 0 0 0 1px rgb(92 58 3 / .35); background: rgb(255 255 255 / .25); }
+.card.last .note-home { color: #fbefc8; box-shadow: inset 0 0 0 1px rgb(251 239 200 / .4); background: rgb(251 239 200 / .06); }
+.card.last.seen .note-home { animation: appear 1.2s var(--ease) 2.8s both; }
 
 /* golden cards (25, 100): real gold foil that catches the light */
 .card.golden {

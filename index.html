@@ -218,7 +218,13 @@
 
   <!-- ───────── 5. Unlimited gifts ───────── -->
   <section class="screen s-feed" id="s-feed" data-module="feed">
-    <div class="counter" id="claimed"><b id="claimed-n">0</b> <span id="claimed-word">gifts</span> claimed</div>
+    <div class="counter" id="claimed">
+      <button class="count-btn" id="count-btn" aria-expanded="false" aria-label="Gifts claimed. Tap for the way home">
+        <span><b id="claimed-n">0</b> <span id="claimed-word">gifts</span> claimed</span>
+        <i class="count-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7M6 9v10.5h4.5V14h3v5.5H18V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+      </button>
+      <div class="count-ask"><span>Go home?</span><button id="home-yes">Yes</button><button id="home-no">Stay</button></div>
+    </div>
     <div class="twist">
       <h1 class="display twist-1" id="twist-1">One gift was never&nbsp;enough.</h1>
       <p class="title twist-2">There are <em class="accent">so many</em> more.</p>

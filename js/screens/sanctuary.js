@@ -56,7 +56,7 @@ export function init(a) {
 export function enter(id) {
   if (id !== 's-sanctuary') return;
   const on = () => document.getElementById('s-sanctuary').classList.contains('active');
-  setTimeout(() => on() && loopSong(on, { vol: 0.08, gap: 1.5 }), 600);
+  setTimeout(() => on() && loopSong(on, { vol: 0.08, gap: 1.5, styles: ['party'] }), 600);
   vibe(on);
 }
 
@@ -206,7 +206,7 @@ function check(m, d) {
 
   msg.className = 'date-msg good';
   msg.textContent = 'Signed. Dated. Happy birthday.';
-  sfx.success(); sfx.horn(); buzz([20, 30, 20]);
+  sfx.success(); sfx.horn(); sfx.cheer(); buzz([20, 30, 20]);
   paused = true;
   lab.classList.add('party');
   // Everyone at once.

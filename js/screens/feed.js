@@ -51,6 +51,8 @@ const MONTHS = ['January', 'March', 'June', 'last Tuesday', 'the Jurassic period
 // Soft tints for the disc behind each animal: variety without breaking the white-card system.
 const TINTS = ['#fde2e4', '#e2ecfb', '#e3f3e6', '#fcefd3', '#ebe5fb', '#fbe6d9', '#dcf2ee', '#f6e4f3'];
 
+// The last gift number: the feed ends on the note after it.
+const LAST_GIFT = Math.max(...MILESTONES.map((m) => m.at));
 const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -81,7 +83,7 @@ const T = [
   (n, a, g) => `${cap(g)}. No reason. Okay, one reason: it’s your birthday.`,
   (n, a) => `This ${a} would fight for you. It has never fought before.`,
   (n, a) => `<b>${n}</b> the ${a} is ${r(97, 100)}% sure you’re the best person in the building.`,
-  (n, a, g, i) => `Gift #${i}: ${g}. Gift #${i + 1} is already on its way.`,
+  (n, a, g, i) => `Gift #${i}: ${g}.${i < LAST_GIFT ? ` Gift #${i + 1} is already on its way.` : ''}`,
   (n, a, g) => `<b>${n}</b> brought ${g} and a speech. You were spared the speech.`,
   (n, a, g) => `${cap(an(a))} carried ${g} up ${r(4, 60)} flights of stairs for you.`,
   (n, a) => `<b>${n}</b> the ${a} rates your birthday ${r(11, 15)}/10.`,
@@ -104,7 +106,16 @@ function bag(items) {
 const nextAnimal = bag(ANIMALS), nextGift = bag(GIFTS), nextName = bag(NAMES), nextT = bag(T), nextTint = bag(TINTS);
 
 let app, screen, feedEl, count = 0, shown = 0, raf = 0, settle = 0, seenObs, moreObs, song = null;
-const milestones = new Map(MILESTONES.map((m) => [m.at, m]));
+// Notes that follow each gift number (gift 100 has two).
+const notesAfter = new Map();
+MILESTONES.forEach((m) => notesAfter.set(m.at, [...(notesAfter.get(m.at) || []), m]));
+const HOME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7M6 9v10.5h4.5V14h3v5.5H18V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// Back to the very start (the clearance portal), fresh.
+function goHome() {
+  sfx.whoosh();
+  setTimeout(() => { location.href = location.pathname + (app.preview ? '?preview=1' : ''); }, 250);
+}
 
 export function init(a) {
   app = a;
@@ -125,7 +136,7 @@ export function init(a) {
 
   // Load more when the sentinel comes within ~1.5 screens of view.
   moreObs = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting || count >= END) return;
+    if (!entries[0].isIntersecting || ended) return;
     addCards(10);
     // Gift rows are short: if the end is still in range, look again.
     const end = entries[0].target;
@@ -133,6 +144,21 @@ export function init(a) {
   }, { root: screen, rootMargin: '0px 0px 1200px 0px' });
 
   feedEl.addEventListener('click', onCardTap);
+
+  // The counter pill doubles as the way home: tap it and it asks "Go home?"
+  // in place. A second, deliberate tap is needed, so a stray touch never
+  // throws away her place at gift 600. It closes by itself after 4 seconds.
+  const pill = document.getElementById('claimed');
+  let closeAsk = 0;
+  const ask = (on) => {
+    pill.classList.toggle('asking', on);
+    document.getElementById('count-btn').setAttribute('aria-expanded', on);
+    clearTimeout(closeAsk);
+    if (on) closeAsk = setTimeout(() => ask(false), 4000);
+  };
+  document.getElementById('count-btn').addEventListener('click', () => { sfx.tap(); ask(true); });
+  document.getElementById('home-no').addEventListener('click', () => { sfx.tap(); ask(false); });
+  document.getElementById('home-yes').addEventListener('click', goHome);
   // Re-check while scrolling, when scrolling stops, and once arriving cards have slid into place.
   screen.addEventListener('scroll', schedule, { passive: true });
   screen.addEventListener('scrollend', schedule);
@@ -145,7 +171,7 @@ export function enter() {
   if (count === 0) {
     // Preview only: &at=995 starts the feed near gift 995, to check the deep notes.
     const at = app.preview && +new URLSearchParams(location.search).get('at');
-    if (at > 1) count = at - 1;
+    if (at > 1) count = at - 1; // the next gift is number `at`
     addCards(10);
     moreObs.observe(document.getElementById('sentinel'));
     // Happy Birthday plays softly on repeat, starting after the opener.
@@ -158,15 +184,16 @@ function cue(el) {
   const c = el.classList;
   if (c.contains('last')) { song?.stop(); setTimeout(feedSfx.last, 900); buzz([30, 80, 30]); return; }
   if (c.contains('finale')) { song?.duck(3.5); celebrate(); return; }
-  if (c.contains('aside')) { song?.duck(1.4); ({ 150: feedSfx.sly, 500: feedSfx.deadpan }[el.dataset.i] || feedSfx.huh)(); buzz(40); return; }
+  if (c.contains('aside')) { song?.duck(1.4); ({ 150: feedSfx.sly, 500: feedSfx.deadpan }[el.dataset.note] || feedSfx.huh)(); buzz(40); return; }
   if (c.contains('note') || c.contains('golden')) { song?.duck(2); feedSfx.note(); buzz([20, 40, 20]); return; }
   if (c.contains('legendary')) { song?.duck(1.2); sfx.success(); buzz([20, 40, 20]); return; }
   if (c.contains('rare')) { sfx.coin(); return; }
   feedSfx.step();
 }
 
-// The counter shows the number of the card in the middle of the screen, so
-// it always matches the "Gift 237" tag she is looking at. It is read at most
+// The counter shows the gift number of the card in the middle of the screen
+// (a note shows the gift just before it), so it always matches the
+// "Gift 237" tag she is looking at. It is read at most
 // once per frame while scrolling, and only touches the page when it changes.
 const schedule = () => { if (!raf) raf = requestAnimationFrame(syncCounter); };
 function syncCounter() {
@@ -182,21 +209,22 @@ function syncCounter() {
   if (up) { const box = document.getElementById('claimed'); box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
 }
 
-// The feed ends with the last note (the moon at 1000): nothing after it.
-const END = Math.max(...MILESTONES.map((m) => m.at));
+// The feed ends with the last note (the moon, after gift 1000): nothing after it.
+const END = LAST_GIFT;
+let ended = false;
 
+// Gifts are numbered 1, 2, 3…; notes slot in after their gift without taking a number.
 function addCards(n) {
   const frag = document.createDocumentFragment();
-  for (let k = 0; k < n && count < END; k++) {
+  const add = (el) => { el.dataset.i = count; seenObs.observe(el); frag.append(el); };
+  for (let k = 0; k < n && !ended; k++) {
     count++;
-    const m = milestones.get(count);
-    const el = m ? noteCard(m) : giftCard(count);
-    el.dataset.i = count;
-    seenObs.observe(el);
-    frag.append(el);
+    add(giftCard(count));
+    (notesAfter.get(count) || []).forEach((m) => { const el = noteCard(m); el.dataset.note = m.at; add(el); });
+    if (count >= END) ended = true;
   }
   feedEl.append(frag);
-  if (count >= END) { moreObs.disconnect(); feedEl.classList.add('ended'); }
+  if (ended) { moreObs.disconnect(); feedEl.classList.add('ended'); }
 }
 
 function giftCard(i) {
@@ -231,11 +259,13 @@ function noteCard(m) {
     <img src="assets/emoji/${m.emoji}.webp" alt="">
     <h3>${m.title}</h3>
     ${m.body ? `<p>${m.body}</p>` : ''}
-    ${m.small ? `<small>${m.small}</small>` : ''}`;
+    ${m.small ? `<small>${m.small}</small>` : ''}
+    <button class="note-home" data-home>${HOME_ICON}<span>${m.home || 'Go home'}</span></button>`;
   return el;
 }
 
 function onCardTap(e) {
+  if (e.target.closest('[data-home]')) { goHome(); return; }
   const card = e.target.closest('.card');
   if (!card) return;
   card.querySelector('.love')?.remove();
@@ -248,7 +278,7 @@ function onCardTap(e) {
 
 // Gift 100: the fanfare and a confetti burst.
 function celebrate() {
-  sfx.brass(); buzz([80, 50, 200]);
+  sfx.popper(); sfx.brass(); buzz([80, 50, 200]);
   const colors = ['#e2231a', '#e7a52f', '#ffb3d9', '#8fc9ff', '#7fd6a8'];
   confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors });
   setTimeout(() => confetti({ particleCount: 100, spread: 160, origin: { y: 0.3 }, shapes: ['star'], colors: ['#e7a52f', '#f5c86a'] }), 600);

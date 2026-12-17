@@ -58,7 +58,7 @@ async function runScan(screen) {
   badge.classList.replace('scanning', 'verified');
   title.textContent = 'Identity confirmed';
   screen.classList.add('is-verified');
-  sfx.success(); buzz([20, 30, 20]);
+  sfx.success(); setTimeout(sfx.sparkle, 250); buzz([20, 30, 20]);
   await wait(500);
   title.textContent = 'Welcome, Riya.';
   await wait(1100);

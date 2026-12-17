@@ -91,7 +91,7 @@ async function open(key) {
     sfx.squeak(); buzz([20, 30, 20]);
     await wait(700);
     tile.classList.replace('shaking', 'popping');
-    sfx.pop(); sfx.whoosh();
+    sfx.pop(); sfx.whoosh(); setTimeout(sfx.sparkle, 180);
     await wait(650);
     tile.classList.replace('popping', 'opened');
     opened.add(key);
@@ -228,7 +228,7 @@ function choose(label) {
 
 // The flowers leave the caller and land in her own little window.
 function throwFlowers(g) {
-  sfx.swish(); buzz(15);
+  sfx.swish(); buzz(15); setTimeout(sfx.sparkle, 650);
   const video = document.getElementById('video');
   const pip = document.getElementById('pip');
   const to = pip.getBoundingClientRect(), from = document.getElementById('caller').getBoundingClientRect();

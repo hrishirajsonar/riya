@@ -31,7 +31,9 @@ Everything personal is in **`js/config.js`**:
 ### How the feed is designed to be read
 
 - **Gifts are texture, notes are signal.** Gifts are short, light, identical rows. Notes break every pattern at once (size, dark colour, serif voice, red seal, space around them), so the eye spots one before it reads it.
-- **Nothing gives a note away.** No countdown and no rising sound. After 101 ("That's it, Riya. Unless you're curious."), the notes at 150, 200, 500 and 1000 are only for someone curious enough to keep going.
+- **Nothing gives a note away.** No countdown and no rising sound. After the second note at 100 ("That's it, Riya. Unless you're curious."), the notes at 150, 200, 500 and 1000 are only for someone curious enough to keep going.
+- **Gift numbers skip notes.** Gift 10, the note, then Gift 11. The feed ends after Gift 1000 with the moon.
+- **The way home.** The counter pill has a house icon; tapping it asks "Go home? Yes · Stay" in place (it closes by itself after 4 seconds). Every note also ends with a home link that warms up the deeper she goes: "Go home" → "Go home, Riya" → … → "Goodnight, Riya" under the moon. Both go back to the start, fresh.
 - **The magnet.** Every note is a scroll-snap point: a scroll that ends near one settles on it, and a fast flick stops on it instead of flying past.
 - **Colour.** Gifts are white rows; notes are dark wine with gold foil type; golden cards (25, 100) are gold foil; the last note is a night sky.
 - **Sound.** Each gift plucks a wandering note on the song's pentatonic scale, like wind chimes. Notes get their own music-box chord, and the song ducks under every cue. At gift 1000 the music stops for good and a bare phrase plays in the silence.
@@ -64,6 +66,12 @@ One canvas, one surface, one voice. It's all defined at the top of `css/style.cs
   so the engine retries on every tap until it's running. On iPhone (Safari, Chrome, Instagram and WhatsApp all use the same engine),
   web audio counts as "ambient" sound and the silent switch mutes it. The site asks for "playback" audio instead,
   like a video, through `navigator.audioSession` or a silent `<audio>` fallback.
+- **The score.** Everything plays through one mix: a gentle compressor (no clipping on phone speakers) and a
+  soft room reverb. "Happy Birthday" has four arrangements in `birthdaySong({ style })`: `party` (a waltz with
+  kick, claps and chord stabs) for the lab huddle, `grand` (brass, pads, bells, cymbal) for the jackpot, and
+  `musicbox` / `lullaby`, which alternate verse by verse in the gift feed. Moments get their own sounds:
+  a sparkle when the scan passes, a box opens or flowers land; a crowd cheer for the right date; a party popper
+  at gift 100; a friendly two-note "nope" for wrong answers.
 - **The feed is procedural.** About 48 animals × 46 gifts × 37 names × 26 caption templates, dealt from shuffled
   "bags" so there are no immediate repeats. Cards are added 8 at a time via `IntersectionObserver`, and
   `content-visibility: auto` lets the browser skip rendering off-screen cards.
