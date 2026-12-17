@@ -42,7 +42,7 @@
     <footer class="bottom">
       <div class="ask" id="ask">
         <p class="notice"><span class="eyebrow accent">Notice</span> One employee has a birthday today. Access is restricted to that&nbsp;employee.</p>
-        <h1 class="title">Are you Riya?</h1>
+        <h1 class="title">Are you <em class="accent">Riya?</em></h1>
         <div class="btn-row">
           <button class="btn btn-secondary" id="no" data-tap>No</button>
           <button class="btn btn-primary" id="yes" data-tap>Yes</button>
@@ -63,7 +63,7 @@
     <div class="stage center">
       <div class="hero-emoji"><img src="assets/emoji/locked.webp" alt=""></div>
       <p class="eyebrow accent">Access denied</p>
-      <h1 class="title">This portal is reserved for one&nbsp;person.</h1>
+      <h1 class="title">This portal is reserved for <em class="accent">one</em>&nbsp;person.</h1>
       <p class="lead">Unless you’re Riya, in which case: nice try. We’d recognise that face anywhere.</p>
       <dl class="incident">
         <div><dt>Incident</dt><dd>HFS-1712</dd></div>
@@ -81,29 +81,33 @@
   <!-- ───────── 2. Sanctuary + date gate ───────── -->
   <section class="screen s-sanctuary" id="s-sanctuary" data-module="sanctuary">
     <header class="top">
-      <div class="slide" id="slide">
-        <div class="slide-head">
-          <span class="eyebrow">Riya Fan Club · Board meeting</span>
-          <span class="live"><i></i>Live</span>
+      <div class="huddle-head">
+        <div>
+          <p class="eyebrow">TRO West Lab · Huddle</p>
+          <h1 class="headline">Riya’s <em class="accent">birthday</em> huddle</h1>
         </div>
-        <ol class="agenda" id="agenda">
-          <li class="done">Confirm it’s really her</li>
-          <li class="now">Confirm the birthday</li>
-          <li>Celebrate her, generously</li>
-        </ol>
+        <span class="live"><i></i>Live</span>
       </div>
     </header>
 
-    <div class="boardroom" id="boardroom" aria-hidden="true">
-      <div class="seats" id="seats"></div>
-      <div class="table">
-        <div class="props"><img class="prop-mug" src="assets/emoji/hot_beverage.webp" alt=""><img class="prop-laptop" src="assets/emoji/laptop.webp" alt=""><img class="prop-clip" src="assets/emoji/clipboard.webp" alt=""></div>
-        <div class="plates" id="plates"></div>
+    <div class="lab" id="lab">
+      <img class="balloon b1" src="assets/emoji/balloon.webp" alt="">
+      <img class="balloon b2" src="assets/emoji/balloon.webp" alt="">
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="crew" id="crew"></div>
+      <div class="bench" aria-hidden="true">
+        <div class="bench-top">
+          <img src="assets/emoji/test_tube.webp" alt="" style="--x:20%" class="fizz">
+          <img src="assets/emoji/birthday_cake.webp" alt="" style="--x:40%" class="cake">
+          <img src="assets/emoji/alembic.webp" alt="" style="--x:60%" class="fizz">
+          <img src="assets/emoji/microscope.webp" alt="" style="--x:80%">
+        </div>
+        <div class="bench-front"></div>
       </div>
     </div>
 
     <div class="sheet" id="date-card">
-      <p class="eyebrow">Agenda item 2 · For the minutes</p>
+      <p class="eyebrow">Sign the birthday logbook</p>
       <h2 class="title" id="date-q">When’s your birthday?</h2>
       <div class="chips months" id="months"></div>
       <div class="chips days" id="days" hidden></div>
@@ -138,7 +142,7 @@
         <div class="reel"><div class="strip"></div></div>
         <div class="reel"><div class="strip"></div></div>
       </div>
-      <h1 class="display jp-title" id="jp-title">Happy birthday, <span class="accent">Riya.</span></h1>
+      <h1 class="display jp-title" id="jp-title">Happy birthday, <em class="accent">Riya.</em></h1>
     </div>
     <footer class="bottom">
       <button class="btn btn-primary btn-wide reveal-later" id="choose-gift" data-tap>Choose your gift</button>
@@ -148,17 +152,25 @@
   <!-- ───────── 4. Gift choice ───────── -->
   <section class="screen s-gifts" id="s-gifts" data-module="gifts">
     <header class="top">
-      <p class="eyebrow">Your gift is ready</p>
-      <h1 class="title">Pick one.<br><span class="muted">Choose wisely.</span></h1>
+      <p class="eyebrow">Two gifts. One of you.</p>
+      <h1 class="title">Pick one.<br><em class="accent">Choose wisely.</em></h1>
     </header>
     <div class="stage">
       <div class="tiles">
-        <button class="tile" data-gift="a" aria-label="Gift A">
-          <img src="assets/emoji/wrapped_gift.webp" alt="">
+        <button class="tile tile-a" data-gift="a" aria-label="Gift A">
+          <span class="box" aria-hidden="true">
+            <img class="peek" src="assets/emoji/sunflower.webp" alt="">
+            <span class="base"></span>
+            <span class="lid"><img class="bow" src="assets/emoji/ribbon.webp" alt=""></span>
+          </span>
           <span class="eyebrow">Gift A</span>
         </button>
         <button class="tile tile-b" data-gift="b" aria-label="Gift B">
-          <img src="assets/emoji/wrapped_gift.webp" alt="">
+          <span class="box" aria-hidden="true">
+            <img class="peek" src="assets/emoji/tulip.webp" alt="">
+            <span class="base"></span>
+            <span class="lid"><img class="bow" src="assets/emoji/ribbon.webp" alt=""></span>
+          </span>
           <span class="eyebrow">Gift B</span>
         </button>
       </div>
@@ -190,9 +202,10 @@
       <div class="video" id="video" hidden>
         <div class="cam" id="cam"></div>
         <div class="hud"><span class="pill"><i class="rec"></i><span id="call-timer">00:00</span></span></div>
-        <div class="pip"><img src="assets/img/riya.webp" alt=""><span>You</span></div>
+        <div class="pip" id="pip"><img src="assets/img/riya.webp" alt=""><div class="pip-flowers" id="pip-flowers"></div><span>You</span></div>
         <div class="video-bottom">
-          <p class="subtitle" id="subtitle"></p>
+          <p class="subtitle" id="subtitle" aria-live="polite"></p>
+          <div class="choices" id="choices"></div>
           <div class="btn-row reveal-later" id="call-done">
             <button class="btn btn-secondary" id="other-gift" data-tap>Open Gift B</button>
             <button class="btn btn-primary" id="thanks" data-tap>Thank you</button>
@@ -207,7 +220,7 @@
     <div class="counter" id="claimed"><b id="claimed-n">0</b> gifts claimed</div>
     <div class="twist">
       <h1 class="display twist-1">Okay, I&nbsp;lied.</h1>
-      <p class="title twist-2">There are <span class="accent">unlimited</span> gifts.</p>
+      <p class="title twist-2">There are <em class="accent">unlimited</em> gifts.</p>
       <p class="caption twist-hint">Scroll</p>
     </div>
     <div class="feed" id="feed"></div>

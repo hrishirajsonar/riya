@@ -84,7 +84,7 @@ export function setMuted(m) {
 export const isMuted = () => muted;
 
 // One note: oscillator → gain envelope → master.
-function note(freq, start, dur, { type = 'triangle', vol = 0.3, attack = 0.01, glideTo = null } = {}) {
+function note(freq, start, dur, { type = 'triangle', vol = 0.3, attack = 0.01, glideTo = null, out = master } = {}) {
   if (!ctx) return;
   const t = ctx.currentTime + start;
   const osc = ctx.createOscillator();
@@ -95,7 +95,7 @@ function note(freq, start, dur, { type = 'triangle', vol = 0.3, attack = 0.01, g
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g).connect(master);
+  osc.connect(g).connect(out);
   osc.start(t);
   osc.stop(t + dur + 0.05);
 }
@@ -127,6 +127,11 @@ export const sfx = {
   connect() { note(N(10), 0, 0.15, { type: 'sine', vol: 0.2 }); note(N(15), 0.12, 0.3, { type: 'sine', vol: 0.2 }); },
   hangup()  { note(N(3), 0, 0.18, { type: 'sine', vol: 0.18 }); note(N(-2), 0.2, 0.3, { type: 'sine', vol: 0.18 }); },
 
+  // Party horn: a reedy blow that rises then flutters.
+  horn() { voice({ f0: 330, f1: 520, dur: 0.5, type: 'sawtooth', cutoff: 1800, vib: 20, vibRate: 22, vol: 0.12 }); },
+  // Flowers flying across the screen.
+  swish() { note(700, 0, 0.35, { type: 'sine', vol: 0.08, glideTo: 2200 }); note(N(19), 0.28, 0.4, { type: 'sine', vol: 0.1 }); },
+
   // Jackpot: brass, then the birthday song.
   fanfare() { sfx.brass(); birthdaySong({ start: 2.3 }); },
 };
@@ -140,32 +145,43 @@ const TUNE = [ // [semitones from A4, beats], C major
   [8, .75], [8, .25], [7, 1], [3, 1], [5, 1], [3, 2],
 ];
 const BASS = [-21, -14, -14, -21, -21, -16, -14, -21]; // C G G C C F G C, one chord root per bar
-export function birthdaySong({ start = 0, beat = 0.36, vol = 0.22 } = {}) {
+export function birthdaySong({ start = 0, beat = 0.36, vol = 0.22, out = master } = {}) {
   let t = start;
   for (const [s, b] of TUNE) {
-    note(N(s), t, b * beat * 1.6, { type: 'triangle', vol });
-    note(N(s + 12), t, b * beat, { type: 'sine', vol: vol / 4 });
+    note(N(s), t, b * beat * 1.6, { type: 'triangle', vol, out });
+    note(N(s + 12), t, b * beat, { type: 'sine', vol: vol / 4, out });
     t += b * beat;
   }
   // 3/4 time after a one-beat pickup, so bar n starts at beat 1 + 3n (24 beats in all).
-  BASS.forEach((s, bar) => note(N(s), start + (1 + bar * 3) * beat, beat * 2.5, { type: 'sine', vol: vol * 0.6 }));
+  BASS.forEach((s, bar) => note(N(s), start + (1 + bar * 3) * beat, beat * 2.5, { type: 'sine', vol: vol * 0.6, out }));
   return t - start;
 }
 
-// Loop the song quietly while `isOn()` stays true (used on the gift feed).
-export function loopSong(isOn, gap = 2.5) {
+// Loop the song quietly while `isOn()` stays true (the lab huddle, the gift feed).
+// It plays through its own volume bus, so it fades out the moment `isOn()`
+// turns false instead of finishing the verse over the next screen.
+export function loopSong(isOn, { gap = 2.5, vol = 0.13 } = {}) {
   if (!ctx) return;
+  const bus = ctx.createGain();
+  bus.connect(master);
+  let next = null;
   const play = () => {
     if (!isOn()) return;
-    if (document.hidden) { setTimeout(play, 1000); return; }
+    if (document.hidden) { next = setTimeout(play, 1000); return; }
     if (ctx.state === 'suspended') ctx.resume();
-    const dur = birthdaySong({ beat: 0.42, vol: 0.13 });
-    setTimeout(play, (dur + gap) * 1000);
+    const dur = birthdaySong({ beat: 0.42, vol, out: bus });
+    next = setTimeout(play, (dur + gap) * 1000);
   };
+  const watch = setInterval(() => {
+    if (isOn()) return;
+    clearInterval(watch); clearTimeout(next);
+    bus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+    setTimeout(() => bus.disconnect(), 1500);
+  }, 250);
   play();
 }
 
-// ── Animal voices for the fan club ────────────────────────────
+// ── Character voices (Mango, Bun-bun) and the party horn ─────
 // One synth voice: oscillator → low-pass filter → envelope, with an optional
 // pitch glide and vibrato. Each animal is a few of these, tuned by ear.
 function voice({ f0, f1 = f0, start = 0, dur = 0.3, type = 'sawtooth', vol = 0.25, cutoff = 1400, vib = 0, vibRate = 7 }) {
@@ -191,16 +207,16 @@ function voice({ f0, f1 = f0, start = 0, dur = 0.3, type = 'sawtooth', vol = 0.2
 }
 
 export const animal = {
-  cow()   { voice({ f0: 140, f1: 105, dur: 0.9, cutoff: 700, vib: 3, vol: 0.32 }); },
-  ewe()   { voice({ f0: 420, f1: 380, dur: 0.6, cutoff: 1800, vib: 28, vibRate: 11, vol: 0.2 }); },
-  goat()  { voice({ f0: 520, f1: 470, dur: 0.5, cutoff: 2000, vib: 40, vibRate: 13, vol: 0.18 }); },
-  duck()  { [0, 0.16].forEach((s) => voice({ f0: 520, f1: 380, start: s, dur: 0.12, type: 'square', cutoff: 1600, vol: 0.15 })); },
-  pig()   { [0, 0.13, 0.26].forEach((s) => voice({ f0: 180, f1: 120, start: s, dur: 0.1, cutoff: 900, vol: 0.28 })); },
-  dog()   { [0, 0.22].forEach((s) => voice({ f0: 420, f1: 260, start: s, dur: 0.13, cutoff: 1500, vol: 0.25 })); },
-  chick() { [0, 0.12, 0.24].forEach((s) => voice({ f0: 2600, f1: 3400, start: s, dur: 0.08, type: 'sine', vol: 0.12 })); },
-  owl()   { [0, 0.42].forEach((s, i) => voice({ f0: 400 - i * 30, f1: 340 - i * 30, start: s, dur: 0.32, type: 'sine', cutoff: 900, vol: 0.3 })); },
-  frog()  { [0, 0.09].forEach((s) => voice({ f0: 160, f1: 240, start: s, dur: 0.08, type: 'square', cutoff: 1100, vol: 0.2 })); },
-  bunny() { voice({ f0: 1700, f1: 2300, dur: 0.12, type: 'triangle', vol: 0.12 }); voice({ f0: 1900, f1: 2600, start: 0.14, dur: 0.1, type: 'triangle', vol: 0.1 }); },
+  // Mango: "ooh-ooh-AAH-AAH" (happy), a smug "hoo-hoo" (cool), or a deflated "ooo…" (sad).
+  monkey(mood = 'happy') {
+    const ooh = (t, a, b, d = 0.16) => voice({ f0: a, f1: b, start: t, dur: d, type: 'triangle', cutoff: 1300, vol: 0.32 });
+    const aah = (t, a, b) => voice({ f0: a, f1: b, start: t, dur: 0.2, type: 'sawtooth', cutoff: 2300, vib: 14, vibRate: 18, vol: 0.2 });
+    if (mood === 'cool') { ooh(0, 260, 340, 0.18); ooh(0.22, 300, 420, 0.24); return; }
+    if (mood === 'sad') { ooh(0, 420, 240, 0.6); return; }
+    ooh(0, 330, 470); ooh(0.18, 360, 520); aah(0.38, 760, 640); aah(0.62, 820, 660);
+  },
+  // Bun-bun: a little three-step giggle.
+  giggle() { [0, 0.11, 0.22].forEach((s, i) => voice({ f0: 1500 - i * 140, f1: 1250 - i * 140, start: s, dur: 0.08, type: 'triangle', cutoff: 4000, vol: 0.14 })); },
 };
 
 export function buzz(pattern = 15) {

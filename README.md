@@ -11,9 +11,9 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 | # | Screen | File |
 |---|--------|------|
 | 1 | TRO West Lab "Birthday Clearance Portal": ID badge → Face ID-style verification panel (or an "Access denied" incident report with a way back in) | `js/screens/verify.js` |
-| 2 | Riya Fan Club board meeting: five members at a table run a scripted meeting (gavel, minutes, coffee, approvals); tap one for its voice and line; agenda ticks off as she passes + birthday gate | `js/screens/sanctuary.js` |
+| 2 | TRO West Lab birthday huddle: colleagues behind a lab bench post birthday wishes as chat messages while the song plays softly; tap anyone, and William talks back. The birthday question is "sign the birthday logbook" | `js/screens/sanctuary.js` |
 | 3 | Slot-machine jackpot, confetti, fanfare | `js/screens/jackpot.js` |
-| 4 | Gift A / Gift B → an incoming video call: Mango or Bun-bun offers flowers to the camera | `js/screens/gifts.js` |
+| 4 | Gift A / Gift B → an incoming video call that keeps ringing until she answers. Mango or Bun-bun plays a short script: she takes the flowers and picks a reply, and lines change if the other one called first | `js/screens/gifts.js` |
 | 5 | "Okay, I lied": an endless gift feed with milestone notes and a card-100 finale | `js/screens/feed.js` |
 
 `js/app.js` is the tiny router: each screen is a full-viewport `<section>`, and the
@@ -31,14 +31,24 @@ Everything personal is in **`js/config.js`**:
 
 Captions, animal names and gift names for the procedural feed are at the top of `js/screens/feed.js`.
 
+- **Huddle crew and their lines:** `CREW` at the top of `js/screens/sanctuary.js`. Colleagues only say warm,
+  work-flavoured wishes; the flirting stays with the scan, Mango and Bun-bun.
+- **Call scripts:** `GIFTS` in `js/screens/gifts.js`. A script is a list of beats: `say`, `flowers`, `ask` (reply choices with
+  their own branch) and `end`.
+- **Mango and Bun-bun art:** `assets/img/mango.webp`, `assets/img/bun.webp` (circular, 600 px).
+
 ## Design system
 
 One canvas, one surface, one voice. It's all defined at the top of `css/style.css`:
 
 - **Colour:** warm paper background, white cards, one ink colour, and one accent (red) used for at most one word per screen.
-- **Type:** the system font (SF Pro on Apple devices, Roboto on Android) in five sizes: display, title, headline, body, caption, plus an uppercase eyebrow.
+- **Type:** three roles, the same on every screen:
+  - headlines (display, title, headline): **Bricolage Grotesque**
+  - everything you read or tap (body, captions, eyebrows, buttons): the system font (SF Pro on iPhone, Roboto on Android)
+  - the one flirty word per screen, written `<em class="accent">`: **Instrument Serif** italic, in red
+  Both web fonts are SIL Open Font License, self-hosted in `assets/fonts/`.
 - **Layout:** every screen is header → stage → actions, with the actions at the bottom in thumb reach.
-- **Components:** one button style, one speech bubble, one card, one icon button. All art is Fluent 3D emoji, so graphics never mix styles.
+- **Components:** one button style, one speech bubble, one card, one icon button. Art is Fluent 3D emoji, plus the two soft-clay character portraits for Mango and Bun-bun on the video calls.
 
 ## Design decisions
 
@@ -63,5 +73,7 @@ Then open http://localhost:8000. Use a server rather than opening the file direc
 ## Credits
 
 - 3D emoji: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT), see `assets/emoji/LICENSE`
+- Fonts: [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif) (SIL Open Font License)
+- Mango and Bun-bun portraits: AI-generated for this site
 - Confetti: [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), see `vendor/confetti.LICENSE`
 - "Hrishi Fisher Scientific" is a parody. It is not affiliated with or endorsed by anyone.

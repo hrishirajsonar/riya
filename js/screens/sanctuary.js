@@ -1,126 +1,150 @@
-// Screen 2: the Riya Fan Club meeting + the birthday gate.
-// Every animal is a member (they're alive because she's vegetarian). Tap one
-// and it answers in its own voice with its own line.
+// Screen 2: the TRO West Lab birthday huddle + the birthday gate.
+// Her colleagues stand behind a lab bench (3D scientist emoji, by skin tone)
+// and post warm, lab-flavoured wishes as chat messages. Tap anyone to hear
+// from them; William (the manager) talks back. The birthday question is
+// framed as signing the birthday logbook. The birthday song plays softly.
 // Gate logic:
-//   wrong date                         → shake + "You're lying."
+//   wrong date                         → shake, groan, "Ok-ok… no."
 //   right date, outside birthday window → locked screen with countdown
 //   right date, inside window (or preview / already unlocked) → jackpot
 import { CONFIG } from '../config.js';
-import { sfx, buzz, animal } from '../audio.js';
+import { sfx, buzz, loopSong } from '../audio.js';
+import confetti from '../../vendor/confetti.js';
+
+function confettiBurst() {
+  const colors = ['#e2231a', '#e7a52f', '#ffb3d9', '#8fc9ff', '#7fd6a8'];
+  confetti({ particleCount: 90, spread: 80, origin: { y: 0.45 }, colors, disableForReducedMotion: true });
+}
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const STORE_KEY = 'riya-unlocked';
 
-// The board, left → right: [emoji, role on the name plate, voice, lines when tapped]
-const BOARD = [
-  ['dog_face', 'Security', 'dog', ['Security confirms: it’s her.', 'Out of everyone’s league. Woof.']],
-  ['owl', 'Minutes', 'owl', ['Noted: she’s stunning.', 'Minutes say she’s a ten.']],
-  ['cow_face', 'Chair', 'cow', ['Order. She’s here.', 'Motion to adore her. Moo.']],
-  ['pig_face', 'Design', 'pig', ['Prettier in person.', 'I made the banner. For her.']],
-  ['frog', 'Treasurer', 'frog', ['Birthday budget: unlimited.', 'Ribbit. Approved.']],
-];
-// Who does what. Index into BOARD.
-const DOG = 0, OWL = 1, COW = 2, PIG = 3, FROG = 4;
-
-// The meeting, on loop: [speaker, line, action]. speaker -1 = everyone.
-const SCRIPT = [
-  [COW, 'Order, order.', 'gavel'],
-  [OWL, 'Minutes are open.', 'type'],
-  [PIG, 'Item two: her birthday.'],
-  [DOG, 'Scanning the room…', 'look'],
-  [FROG, 'Budget: unlimited.', 'stamp'],
-  [COW, 'All in favour?', 'gavel'],
-  [-1, 'Aye!'],
-  [COW, '*sips coffee*', 'sip'],
-  [OWL, 'Noting: she’s here.', 'type'],
-  [PIG, 'She looks great today.'],
-  [FROG, 'Seconded.', 'stamp'],
-  [DOG, 'Area secure. Mostly.', 'look'],
-];
-const LIES = [
-  'Objection. That’s not it.', 'The board is not convinced.',
-  'Minutes say Riya would know this.', 'The chair is disappointed.',
-  'Security is watching. Fondly.', 'Motion denied. Try again.',
+// The huddle. [name, role, skin tone of the 3D scientist, row, lines]
+// Colleagues only ever say warm, lab-flavoured birthday wishes; the flirting
+// is left to Mango, Bun-bun and the scan.
+const CREW = [
+  ['Ayube', 'Management', 'medium', 'back', ['Happy birthday, Riya! Best wishes from management.', 'Logbooks can wait. Today, cake.']],
+  ['Tochi', 'Chemist', 'dark', 'back', ['Happy birthday, Riya! Sorry about the Brady labels.', 'Ex-assistant. Forever fan.']],
+  ['Charles', 'Chemist', 'light', 'back', ['Happy birthday! Assistant days were the best days.', 'Your 5S sticker today: birthday girl, top shelf.']],
+  ['Krishna', 'Lab assistant', 'medium_dark', 'back', ['Happy birthday! Helium’s off. I checked twice.', 'Have a calm shift and a great year!']],
+  ['Ramesh', 'North Lab', 'medium', 'front', ['Happy birthday from North Lab!', 'Only person who knows where everything is.']],
+  ['Abhay', 'Lab assistant', 'medium', 'front', ['Happy birthday! I signed in today. You can check.', 'Cake first. Checklist after.']],
+  ['William', 'Manager', 'light', 'front', null],
+  ['Yubraj', 'Lab assistant', 'medium', 'front', ['Happy birthday, Riya! Checklist done. Mostly.', 'HPLC waste jug: checked and signed. For you.']],
+  ['Ashish', 'Lab assistant', 'medium', 'front', ['Happy birthday! Vial caps restocked, just for you.', 'West Lab wouldn’t run without you. Don’t tell William.']],
 ];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WILLIAM = CREW.findIndex((c) => c[0] === 'William');
+const WILLIAM_SAYS = ['Ok-ok, thank you.', 'Ok-ok, cool.', 'Hey Riya, how are you?'];
+
+const LIES = [
+  'Logbook rejected. Wrong date.', 'That entry needs a correction.',
+  'Riya would never sign the wrong date.', 'Initial and date it properly.',
+  'Wrong again. The whole huddle saw that.', 'Still wrong. The logbook remembers.',
+];
 
 let app, month = null, lies = 0, countdownTimer = null;
 
 export function init(a) {
   app = a;
-  buildBoard();
+  buildCrew();
   buildMonths();
   document.getElementById('date-back').addEventListener('click', showMonths);
 }
 
 export function enter(id) {
-  if (id === 's-sanctuary') runMeeting();
+  if (id !== 's-sanctuary') return;
+  const on = () => document.getElementById('s-sanctuary').classList.contains('active');
+  setTimeout(() => on() && loopSong(on, { vol: 0.08, gap: 1.5 }), 600);
+  vibe(on);
 }
 
-let members = [];
-function buildBoard() {
-  const seats = document.getElementById('seats');
-  const plates = document.getElementById('plates');
-  BOARD.forEach(([file, role, sound, lines], i) => {
-    const m = document.createElement('button');
-    m.className = 'member';
-    m.setAttribute('aria-label', role);
-    m.style.setProperty('--delay', `${(i * -0.7).toFixed(1)}s`);
-    m.innerHTML = `<span class="say"></span><img src="assets/emoji/${file}.webp" alt="">`;
-    m.addEventListener('pointerdown', (e) => {
-      animal[sound](); buzz(8);
-      m._n = ((m._n ?? -1) + 1) % lines.length;
-      say(m, lines[m._n], 2200);
-      heart(e.clientX, e.clientY);
+let people = [];
+function buildCrew() {
+  const crew = document.getElementById('crew');
+  CREW.forEach(([name, role, tone, row, lines], i) => {
+    const p = document.createElement('button');
+    p.className = `person ${row}${i === WILLIAM ? ' boss' : ''}`;
+    p.setAttribute('aria-label', `${name}, ${role}`);
+    p.style.setProperty('--d', `${(i * 0.17) % 1.26}s`);
+    p.innerHTML = `<img src="assets/emoji/sci_${tone}.webp" alt="">${i === WILLIAM ? '<span class="tap-me">Tap</span>' : ''}`;
+    p.addEventListener('pointerdown', (e) => {
+      sfx.pop(); buzz(8);
+      hop(p);
+      burst(e.clientX, e.clientY);
+      if (i === WILLIAM) return william();
+      p._n = ((p._n ?? Math.floor(Math.random() * lines.length)) + 1) % lines.length;
+      post(i, lines[p._n]);
     });
-    seats.append(m);
-    const plate = document.createElement('span');
-    plate.className = 'plate'; plate.textContent = role;
-    plates.append(plate);
+    crew.append(p);
   });
-  members = [...seats.children];
+  people = [...crew.children];
 }
 
-// A member stands up, says something, sits back down.
-function say(m, text, ms = 1700) {
-  m.querySelector('.say').textContent = text;
-  m.classList.add('talk');
-  clearTimeout(m._t);
-  m._t = setTimeout(() => m.classList.remove('talk'), ms);
+function hop(p) { p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop'); }
+
+// A chat-style message from someone in the huddle. Keeps the latest two.
+function post(i, text, replies) {
+  const chat = document.getElementById('chat');
+  const [name, , tone] = CREW[i];
+  const m = document.createElement('div');
+  m.className = 'msg';
+  m.innerHTML = `<img src="assets/emoji/sci_${tone}.webp" alt=""><div><b>${name}</b><span>${text}</span></div>`;
+  if (replies) {
+    const row = document.createElement('div');
+    row.className = 'msg-replies';
+    replies.forEach(([label, then]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', () => { sfx.tap(); buzz(5); row.remove(); then(); });
+      row.append(b);
+    });
+    m.querySelector('div').append(row);
+  }
+  chat.append(m);
+  while (chat.children.length > 2) chat.firstElementChild.remove();
+  hop(people[i]);
+  sfx.squeak();
 }
 
-// Small actions that make it read as a meeting, not a zoo.
-function act(action) {
-  const room = document.getElementById('boardroom');
-  const map = { gavel: 'act-gavel', type: 'act-type', look: 'act-look', stamp: 'act-stamp', sip: 'act-sip' };
-  if (!map[action]) return;
-  room.classList.remove(map[action]); void room.offsetWidth; room.classList.add(map[action]);
-  if (action === 'gavel') sfx.tick();
-  setTimeout(() => room.classList.remove(map[action]), 1600);
+// William: the one you can actually talk to.
+let williamStep = 0;
+function william() {
+  people[WILLIAM].classList.add('met');
+  if (williamStep++ === 0) {
+    post(WILLIAM, 'Hey Riya, how are you?', [
+      ['Good!', () => post(WILLIAM, 'Ok-ok, cool.')],
+      ['Busy', () => post(WILLIAM, 'Ok-ok, thank you. Not today. Today is cake.')],
+    ]);
+  } else {
+    post(WILLIAM, WILLIAM_SAYS[(williamStep - 2) % WILLIAM_SAYS.length]);
+  }
 }
 
-let meetingOn = false, line = 0, paused = false;
-function runMeeting() {
-  if (meetingOn) return;
-  meetingOn = true;
+// The vibe: someone pipes up every few seconds, nobody in particular.
+let vibeOn = false, paused = false;
+function vibe(on) {
+  if (vibeOn) return;
+  vibeOn = true;
+  const order = CREW.map((_, i) => i).filter((i) => i !== WILLIAM).sort(() => Math.random() - 0.5);
+  let k = 0;
   const tick = () => {
-    if (!document.getElementById('s-sanctuary').classList.contains('active')) { meetingOn = false; return; }
-    if (!paused) {
-      const [who, text, action] = SCRIPT[line++ % SCRIPT.length];
-      if (who < 0) members.forEach((m, i) => setTimeout(() => say(m, text, 1300), i * 90));
-      else say(members[who], text);
-      act(action);
+    if (!on()) { vibeOn = false; return; }
+    if (!paused && !document.querySelector('.msg-replies')) {
+      const i = order[k++ % order.length];
+      post(i, CREW[i][4][Math.floor(k / order.length) % 2]);
     }
-    setTimeout(tick, 2100);
+    setTimeout(tick, 3200);
   };
-  setTimeout(tick, 700);
+  setTimeout(() => post(WILLIAM, 'Ok-ok. Everyone here? Good. It’s Riya’s birthday.'), 900);
+  setTimeout(tick, 3600);
 }
 
-function heart(x, y) {
+function burst(x, y) {
   const h = document.createElement('img');
   h.className = 'pop';
-  h.src = `assets/emoji/${Math.random() < 0.6 ? 'red_heart' : 'sparkles'}.webp`;
+  h.src = `assets/emoji/${['party_popper', 'sparkles', 'red_heart'][Math.floor(Math.random() * 3)]}.webp`;
   h.style.left = `${x - 14}px`; h.style.top = `${y - 34}px`;
   document.getElementById('s-sanctuary').append(h);
   setTimeout(() => h.remove(), 1000);
@@ -166,36 +190,31 @@ function showDays() {
 function check(m, d) {
   const card = document.getElementById('date-card');
   const msg = document.getElementById('date-msg');
-  const room = document.getElementById('boardroom');
+  const lab = document.getElementById('lab');
   const { month: bm, day: bd } = CONFIG.birthday;
 
   if (m !== bm || d !== bd) {
     msg.className = 'date-msg';
     msg.textContent = LIES[Math.min(lies++, LIES.length - 1)];
     sfx.error(); buzz([60, 40, 60]);
-    setTimeout(() => animal.cow(), 250); // the cow is disappointed
     card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-    // The whole board objects, shaking their heads.
-    paused = true;
-    room.classList.remove('objection'); void room.offsetWidth; room.classList.add('objection');
-    members.forEach((m, i) => setTimeout(() => say(m, i === COW ? 'Objection!' : ['No.', 'Nope.', '', 'Hmm.', 'Denied.'][i], 1400), i * 70));
-    clearTimeout(room._t);
-    room._t = setTimeout(() => { room.classList.remove('objection'); paused = false; }, 1600);
+    // The room groans; William has the last word.
+    lab.classList.remove('groan'); void lab.offsetWidth; lab.classList.add('groan');
+    post(WILLIAM, ['Ok-ok… no.', 'Ok-ok. Try again.', 'Hmm. Ok-ok… no.'][Math.min(lies - 1, 2)]);
     return;
   }
 
   msg.className = 'date-msg good';
-  msg.textContent = 'Motion carried. It’s you.';
-  sfx.success(); buzz([20, 30, 20]);
+  msg.textContent = 'Signed. Dated. Happy birthday.';
+  sfx.success(); sfx.horn(); buzz([20, 30, 20]);
   paused = true;
-  const agenda = document.querySelectorAll('#agenda li');
-  agenda[1].className = 'done'; agenda[2].className = 'now';
-  room.classList.add('party');
-  // The whole board stands and cheers, each in its own voice.
-  members.forEach((m, i) => setTimeout(() => {
-    say(m, ['Aye!', 'Yay!', 'Carried!', 'Aye!', 'Aye!'][i], 1600);
-    animal[BOARD[i][2]]();
-  }, i * 120));
+  lab.classList.add('party');
+  // Everyone at once.
+  const cheers = ['Happy birthday!', 'HBD Riya!', 'Cake time!', 'Happy birthday, Riya!'];
+  people.forEach((p, i) => setTimeout(() => { hop(p); if (i % 3 === 0) sfx.horn(); }, i * 90));
+  [4, 1, 7, 2].forEach((i, k) => setTimeout(() => post(i, cheers[k]), 200 + k * 380));
+  setTimeout(() => post(WILLIAM, 'Ok-ok, cool. Thank you. Happy birthday, Riya.'), 1900);
+  confettiBurst();
 
   const open = app.preview || localStorage.getItem(STORE_KEY) || isBirthdayWindow(new Date());
   setTimeout(() => {
@@ -206,7 +225,7 @@ function check(m, d) {
       startCountdown();
       app.go('locked');
     }
-  }, 2000);
+  }, 3400);
 }
 
 // ── Date helpers (use the visitor's own local time zone) ──────────

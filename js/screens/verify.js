@@ -4,10 +4,11 @@ import { sfx, buzz } from '../audio.js';
 
 // Each check: label, result, how long it "thinks" (ms).
 const CHECKS = [
-  { k: 'Face match', v: '99.9%', ms: 900 },
-  { k: 'Smile', v: 'Dangerously good', ms: 800 },
-  { k: 'Fighting spirit', v: 'Fully intact', ms: 800 },
-  { k: 'Diet', v: 'Vegetarian', ms: 700 },
+  { k: 'Face match', v: '99.9%', ms: 800 },
+  { k: 'Appearance', v: 'Okay-ish. Beautiful in goggles.', ms: 900 },
+  { k: 'Lab skills', v: 'Knows where everything is', ms: 700 },
+  { k: 'Logbooks', v: 'Signed, dated, reviewed', ms: 700 },
+  { k: 'Fighting spirit', v: 'Fully intact', ms: 700 },
 ];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
