@@ -49,7 +49,7 @@ export const MILESTONES = [
   { at: 101, style: 'note', emoji: 'shushing_face',
     title: 'That’s it, Riya.', body: 'Unless you’re curious.' },
 
-  { at: 150, style: 'aside', emoji: 'smirking_face',
+  { at: 150, style: 'aside', emoji: 'smiling_face_with_horns',
     title: '…Still here?', body: 'Naughty.' },
 
   { at: 200, style: 'aside', emoji: 'face_with_spiral_eyes',

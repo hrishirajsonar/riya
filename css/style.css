@@ -607,6 +607,7 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 @keyframes slam { from { opacity: 0; transform: scale(1.35); } 60% { opacity: 1; transform: scale(.97); } }
 @keyframes appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+.feed.ended { padding-bottom: 16vh; } /* room for the moon to sit in the middle */
 .feed { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 16px 48px; }
 .card {
   position: relative; overflow: hidden;

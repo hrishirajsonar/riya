@@ -1,11 +1,11 @@
-// Screen 5: "One gift was never enough. There are unlimited gifts."
+// Screen 5: "One gift was never enough. There are so many more."
 //
 // Design: gifts are quiet, compact, light rows (the texture). Notes from
 // Hrishi break every pattern at once: full size, dark, a different typeface,
 // a red seal, extra space around them. The eye finds the odd one out before
 // it has to look (the isolation effect). Nothing announces a note in
 // advance: no countdown, no rising sound. Finding one is the reward.
-// An endless feed built procedurally from a small bundled art set:
+// A feed of 1,000 cards that ends on the moon note, built procedurally from a small bundled art set:
 //   ~48 animals × ~46 gifts × ~37 names × ~26 caption templates
 // → millions of combinations, zero network requests after load.
 //
@@ -103,7 +103,7 @@ function bag(items) {
 }
 const nextAnimal = bag(ANIMALS), nextGift = bag(GIFTS), nextName = bag(NAMES), nextT = bag(T), nextTint = bag(TINTS);
 
-let app, screen, feedEl, count = 0, claimed = 0, seenObs, moreObs, song = null;
+let app, screen, feedEl, count = 0, shown = 0, raf = 0, settle = 0, seenObs, moreObs, song = null;
 const milestones = new Map(MILESTONES.map((m) => [m.at, m]));
 
 export function init(a) {
@@ -111,21 +111,21 @@ export function init(a) {
   screen = document.getElementById('s-feed');
   feedEl = document.getElementById('feed');
 
-  // Cards come alive (and count as claimed) when half-visible.
+  // Cards come alive (sound, animation) when half-visible.
   seenObs = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const el = e.target;
       el.classList.add('seen');
       seenObs.unobserve(el);
-      bumpCounter();
+      clearTimeout(settle); settle = setTimeout(schedule, 650);
       cue(el);
     }
   }, { root: screen, threshold: 0.45 });
 
   // Load more when the sentinel comes within ~1.5 screens of view.
   moreObs = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
+    if (!entries[0].isIntersecting || count >= END) return;
     addCards(10);
     // Gift rows are short: if the end is still in range, look again.
     const end = entries[0].target;
@@ -133,6 +133,9 @@ export function init(a) {
   }, { root: screen, rootMargin: '0px 0px 1200px 0px' });
 
   feedEl.addEventListener('click', onCardTap);
+  // Re-check while scrolling, when scrolling stops, and once arriving cards have slid into place.
+  screen.addEventListener('scroll', schedule, { passive: true });
+  screen.addEventListener('scrollend', schedule);
 }
 
 export function enter() {
@@ -142,7 +145,7 @@ export function enter() {
   if (count === 0) {
     // Preview only: &at=995 starts the feed near gift 995, to check the deep notes.
     const at = app.preview && +new URLSearchParams(location.search).get('at');
-    if (at > 1) count = claimed = at - 1;
+    if (at > 1) count = at - 1;
     addCards(10);
     moreObs.observe(document.getElementById('sentinel'));
     // Happy Birthday plays softly on repeat, starting after the opener.
@@ -162,17 +165,29 @@ function cue(el) {
   feedSfx.step();
 }
 
-function bumpCounter() {
-  claimed++;
-  const box = document.getElementById('claimed');
-  document.getElementById('claimed-n').textContent = claimed;
-  document.getElementById('claimed-word').textContent = claimed === 1 ? 'gift' : 'gifts';
-  box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
+// The counter shows the number of the card in the middle of the screen, so
+// it always matches the "Gift 237" tag she is looking at. It is read at most
+// once per frame while scrolling, and only touches the page when it changes.
+const schedule = () => { if (!raf) raf = requestAnimationFrame(syncCounter); };
+function syncCounter() {
+  raf = 0;
+  const el = document.elementFromPoint(innerWidth / 2, innerHeight * 0.55)?.closest('#feed .card');
+  let n = el ? +el.dataset.i : shown;
+  if (!el && feedEl.getBoundingClientRect().top > innerHeight * 0.55) n = 0; // still on the opener
+  if (n === shown) return;
+  const up = n > shown;
+  shown = n;
+  document.getElementById('claimed-n').textContent = n;
+  document.getElementById('claimed-word').textContent = n === 1 ? 'gift' : 'gifts';
+  if (up) { const box = document.getElementById('claimed'); box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
 }
+
+// The feed ends with the last note (the moon at 1000): nothing after it.
+const END = Math.max(...MILESTONES.map((m) => m.at));
 
 function addCards(n) {
   const frag = document.createDocumentFragment();
-  for (let k = 0; k < n; k++) {
+  for (let k = 0; k < n && count < END; k++) {
     count++;
     const m = milestones.get(count);
     const el = m ? noteCard(m) : giftCard(count);
@@ -181,6 +196,7 @@ function addCards(n) {
     frag.append(el);
   }
   feedEl.append(frag);
+  if (count >= END) { moreObs.disconnect(); feedEl.classList.add('ended'); }
 }
 
 function giftCard(i) {
