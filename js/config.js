@@ -20,7 +20,9 @@ export const CONFIG = {
 
 // Notes from Hrishi, dropped into the infinite feed at fixed gift numbers.
 // They read as one short story: a tease, a dare, a callback to the scan,
-// a payoff at 100, then rarer and rarer until the last word at 1000.
+// a payoff at 100, then "That's it, Riya. Unless you're curious." at 101.
+// Nothing on the page says more notes exist: 200, 500 and 1000 are only
+// for someone curious enough to keep going.
 // style: "note" (ink card), "golden" (gold card), "aside" (short and loud), "last" (the final note).
 // finale: true adds the confetti burst. After the last entry, no more notes: only gifts.
 export const MILESTONES = [
@@ -44,14 +46,17 @@ export const MILESTONES = [
     title: 'Okay, just admit\u00a0it.', body: 'You secretly liked me all\u00a0along.',
     small: 'Happy birthday, Riya. Have the best year yet.' },
 
-  { at: 101, style: 'note', emoji: 'infinity',
-    title: 'Anyway.', body: 'The gifts keep coming. The notes get rarer. Just so you know.' },
+  { at: 101, style: 'note', emoji: 'shushing_face',
+    title: 'That’s it, Riya.', body: 'Unless you’re curious.' },
+
+  { at: 150, style: 'aside', emoji: 'smirking_face',
+    title: '…Still here?', body: 'Naughty.' },
 
   { at: 200, style: 'aside', emoji: 'face_with_spiral_eyes',
-    title: 'Are you crazy?', small: 'Two hundred gifts. I did not plan for this.' },
+    title: 'Are you crazy?', small: 'I said it was over a hundred gifts ago.' },
 
   { at: 500, style: 'aside', emoji: 'neutral_face',
-    title: 'Seriously?', small: 'Five hundred. Okay. Respect.' },
+    title: 'Seriously?', small: 'Five hundred. Okay, you really want to know. Fine. Keep going.' },
 
   // After Natsume Sōseki, who (legend says) translated "I love you" as this line.
   { at: 1000, style: 'last', emoji: 'full_moon', label: 'The last note',

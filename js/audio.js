@@ -196,16 +196,17 @@ export function loopSong(isOn, { gap = 2.5, vol = 0.13 } = {}) {
 
 // ── Feed cues ────────────────────────────────────────────────
 // Every gift gets a tiny pluck on the C major pentatonic (the song's key, so
-// it never clashes). Each pluck is one step higher than the last, so the
-// pitch climbs as a note gets closer: you can hear the next note coming.
+// it never clashes). The pitch wanders a step up or down, like wind chimes:
+// pleasant, and it gives nothing away about where the notes are.
 // Rapid scrolling is thinned out so it stays a sparkle, not a machine gun.
 const PENTA = [3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27];
-let lastStep = 0;
+let lastStep = 0, pos = 4;
 export const feedSfx = {
-  step(progress) { // 0 → just after a note, 1 → the next note is here
+  step() {
     if (!ctx || ctx.currentTime - lastStep < 0.09) return;
     lastStep = ctx.currentTime;
-    const s = PENTA[Math.min(PENTA.length - 1, Math.round(progress * (PENTA.length - 1)))];
+    pos = Math.max(0, Math.min(PENTA.length - 1, pos + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]));
+    const s = PENTA[pos];
     note(N(s), 0, 0.18, { type: 'sine', vol: 0.05 });
     note(N(s + 12), 0, 0.06, { type: 'triangle', vol: 0.015 });
   },
@@ -216,6 +217,8 @@ export const feedSfx = {
       note(N(s + 12), t, 0.25, { type: 'triangle', vol: 0.03 });
     });
   },
+  // Gift 150, "…Still here? Naughty.": a sly two-note "ooh" that bends up.
+  sly() { note(N(7), 0, 0.16, { type: 'triangle', vol: 0.13 }); note(N(10), 0.14, 0.4, { type: 'triangle', vol: 0.13, glideTo: N(12) }); },
   // Gift 200, "Are you crazy?": a slide-whistle double take.
   huh() { note(N(15), 0, 0.22, { type: 'sine', vol: 0.12, glideTo: N(3) }); note(N(3), 0.26, 0.28, { type: 'sine', vol: 0.12, glideTo: N(15) }); },
   // Gift 500, "Seriously?": two flat, unimpressed notes.

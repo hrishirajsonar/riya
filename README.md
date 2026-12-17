@@ -14,7 +14,7 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 | 2 | TRO West Lab birthday huddle: colleagues behind a lab bench post birthday wishes as chat messages while the song plays softly; tap anyone, and William talks back. The birthday question is "sign the birthday logbook" | `js/screens/sanctuary.js` |
 | 3 | Slot-machine jackpot, confetti, fanfare | `js/screens/jackpot.js` |
 | 4 | Gift A / Gift B → an incoming video call that keeps ringing until she answers. Mango or Bun-bun delivers Hrishi's flowers in a short script; she taps "Take the flowers", and tapping the video skips ahead | `js/screens/gifts.js` |
-| 5 | "One gift was never enough" (or "Two gifts…" if she opened both): an endless feed of quiet gift rows, with loud notes from Hrishi at 10, 25, 40, 60, 80, 100, 101, 200, 500 and a last note at 1000 | `js/screens/feed.js` |
+| 5 | "One gift was never enough" (or "Two gifts…" if she opened both): an endless feed of quiet gift rows, with notes from Hrishi at 10, 25, 40, 60, 80, 100 and 101, hidden ones at 150, 200 and 500, and a last note at 1000 | `js/screens/feed.js` |
 
 `js/app.js` is the tiny router: each screen is a full-viewport `<section>`, and the
 active one gets the `.active` class. The CSS in `css/style.css` handles the transitions.
@@ -31,8 +31,10 @@ Everything personal is in **`js/config.js`**:
 ### How the feed is designed to be read
 
 - **Gifts are texture, notes are signal.** Gifts are short, light, identical rows. Notes break every pattern at once (size, dark colour, serif voice, red seal, space around them), so the eye spots one before it reads it.
-- **The goal stays in sight.** The counter says "Next note in N" and glows three gifts before one.
-- **You can hear it coming.** Each gift plucks a note on the song's pentatonic scale, one step higher as the next note gets closer. Notes get their own music-box chord, and the song ducks under every cue. At gift 1000 the music stops for good and a bare phrase plays in the silence.
+- **Nothing gives a note away.** No countdown and no rising sound. After 101 ("That's it, Riya. Unless you're curious."), the notes at 150, 200, 500 and 1000 are only for someone curious enough to keep going.
+- **The magnet.** Every note is a scroll-snap point: a scroll that ends near one settles on it, and a fast flick stops on it instead of flying past.
+- **Colour.** Gifts are white rows; notes are dark wine with gold foil type; golden cards (25, 100) are gold foil; the last note is a night sky.
+- **Sound.** Each gift plucks a wandering note on the song's pentatonic scale, like wind chimes. Notes get their own music-box chord, and the song ducks under every cue. At gift 1000 the music stops for good and a bare phrase plays in the silence.
   `finale: true` gives a card the confetti burst (card 100).
 
 Captions, animal names and gift names for the procedural feed are at the top of `js/screens/feed.js`.

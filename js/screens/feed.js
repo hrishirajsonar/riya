@@ -3,9 +3,8 @@
 // Design: gifts are quiet, compact, light rows (the texture). Notes from
 // Hrishi break every pattern at once: full size, dark, a different typeface,
 // a red seal, extra space around them. The eye finds the odd one out before
-// it has to look (the isolation effect). The counter says how many gifts
-// until the next note, and every gift plucks a slightly higher note as it
-// gets closer, so the next note is always something she is about to reach.
+// it has to look (the isolation effect). Nothing announces a note in
+// advance: no countdown, no rising sound. Finding one is the reward.
 // An endless feed built procedurally from a small bundled art set:
 //   ~48 animals × ~46 gifts × ~37 names × ~26 caption templates
 // → millions of combinations, zero network requests after load.
@@ -66,10 +65,13 @@ const T = [
   (n, a, g) => `<b>${n}</b> the ${a} walked ${r(3, 900)} km to bring you ${g}.`,
   (n, a, g) => `This ${a} sold its favourite rock to afford ${g}.`,
   (n, a, g) => `<b>${n}</b> says ${g} is “from all of us”. It is only from ${n}.`,
+  (n, a, g) => `${cap(g)}. Signed, dated and reviewed by <b>${n}</b> the ${a}.`,
+  (n, a, g) => `<b>${n}</b> the ${a} put on goggles to deliver ${g}. Did not look as good as you do in them.`,
+  (n, a, g) => `${cap(g)} from <b>${n}</b>, who just wants you to have a calm shift for once.`,
   (n, a, g) => `${cap(an(a))} named <b>${n}</b> rehearsed handing you ${g} for ${r(2, 40)} hours.`,
   (n, a) => `<b>${n}</b> the ${a} says happy birthday and also that you look great today.`,
   (n, a, g) => `Delivery for Riya: ${g}. Courier: one (1) ${a}.`,
-  (n, a, g) => `<b>${n}</b> heard you don’t eat ${plural(a)}. ${cap(g)} is the thank-you.`,
+  (n, a, g) => `<b>${n}</b> searched the whole lab for ${g}, then remembered only Riya knows where everything is.`,
   (n, a, g) => `${cap(g)}, hand-picked by a very nervous ${a}.`,
   (n, a, g) => `<b>${n}</b> tried to wrap ${g}. ${n} does not have thumbs.`,
   (n, a, g) => `The ${a} union voted unanimously: Riya gets ${g}.`,
@@ -101,10 +103,8 @@ function bag(items) {
 }
 const nextAnimal = bag(ANIMALS), nextGift = bag(GIFTS), nextName = bag(NAMES), nextT = bag(T), nextTint = bag(TINTS);
 
-let app, screen, feedEl, count = 0, claimed = 0, seenMax = 0, seenObs, moreObs, song = null;
+let app, screen, feedEl, count = 0, claimed = 0, seenObs, moreObs, song = null;
 const milestones = new Map(MILESTONES.map((m) => [m.at, m]));
-const NOTE_AT = MILESTONES.map((m) => m.at).sort((a, b) => a - b);
-const LAST_AT = NOTE_AT[NOTE_AT.length - 1];
 
 export function init(a) {
   app = a;
@@ -118,7 +118,6 @@ export function init(a) {
       const el = e.target;
       el.classList.add('seen');
       seenObs.unobserve(el);
-      seenMax = Math.max(seenMax, +el.dataset.i);
       bumpCounter();
       cue(el);
     }
@@ -143,10 +142,9 @@ export function enter() {
   if (count === 0) {
     // Preview only: &at=995 starts the feed near gift 995, to check the deep notes.
     const at = app.preview && +new URLSearchParams(location.search).get('at');
-    if (at > 1) count = seenMax = claimed = at - 1;
+    if (at > 1) count = claimed = at - 1;
     addCards(10);
     moreObs.observe(document.getElementById('sentinel'));
-    updateNext();
     // Happy Birthday plays softly on repeat, starting after the opener.
     setTimeout(() => { song = loopSong(() => screen.classList.contains('active')); }, 2600);
   }
@@ -157,32 +155,19 @@ function cue(el) {
   const c = el.classList;
   if (c.contains('last')) { song?.stop(); setTimeout(feedSfx.last, 900); buzz([30, 80, 30]); return; }
   if (c.contains('finale')) { song?.duck(3.5); celebrate(); return; }
-  if (c.contains('aside')) { song?.duck(1.4); (+el.dataset.i >= 500 ? feedSfx.deadpan : feedSfx.huh)(); buzz(40); return; }
+  if (c.contains('aside')) { song?.duck(1.4); ({ 150: feedSfx.sly, 500: feedSfx.deadpan }[el.dataset.i] || feedSfx.huh)(); buzz(40); return; }
   if (c.contains('note') || c.contains('golden')) { song?.duck(2); feedSfx.note(); buzz([20, 40, 20]); return; }
   if (c.contains('legendary')) { song?.duck(1.2); sfx.success(); buzz([20, 40, 20]); return; }
   if (c.contains('rare')) { sfx.coin(); return; }
-  const i = +el.dataset.i, prev = NOTE_AT.filter((n) => n < i).pop() || 0, next = NOTE_AT.find((n) => n > i);
-  if (next) feedSfx.step((i - prev) / (next - prev));
-  else feedSfx.step(0.2);
+  feedSfx.step();
 }
 
 function bumpCounter() {
   claimed++;
   const box = document.getElementById('claimed');
   document.getElementById('claimed-n').textContent = claimed;
+  document.getElementById('claimed-word').textContent = claimed === 1 ? 'gift' : 'gifts';
   box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
-  updateNext();
-}
-
-// "Next note in 4": the goal is always in sight, and closes in as she scrolls.
-function updateNext() {
-  const el = document.getElementById('next-note');
-  const next = NOTE_AT.find((n) => n > seenMax);
-  const box = document.getElementById('claimed');
-  if (!next) { el.textContent = seenMax >= LAST_AT ? 'No more notes' : ''; box.classList.remove('close'); return; }
-  const n = next - seenMax;
-  el.textContent = n === 1 ? 'Next one’s a note' : `Next note in ${n}`;
-  box.classList.toggle('close', n <= 3);
 }
 
 function addCards(n) {

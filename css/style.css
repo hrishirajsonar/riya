@@ -584,23 +584,16 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 @keyframes bob { 50% { transform: translateY(-4%); } }
 
 /* ═════════════ 5 · FEED ═════════════ */
-.s-feed { display: block; padding: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.s-feed { display: block; padding: 0; overflow-y: auto; scroll-snap-type: y proximity; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .counter {
   position: sticky; z-index: 5; top: calc(14px + var(--safe-top));
   width: max-content; margin: calc(14px + var(--safe-top)) auto 0; height: 40px; padding: 0 16px;
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 6px;
   border-radius: 999px; background: var(--ink); color: #fff;
   font: var(--t-caption); font-size: .875rem; box-shadow: var(--shadow);
-  transition: box-shadow .4s var(--ease);
 }
 .counter b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .counter.bump b { animation: bump .3s var(--spring); }
-.next-note { color: #ff8a83; font-weight: 600; font-variant-numeric: tabular-nums; }
-.next-note:empty { display: none; }
-.next-note::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
-/* a note is 3 gifts away: the counter starts to glow */
-.counter.close { box-shadow: 0 0 0 3px rgb(226 35 26 / .35), var(--shadow); }
-.counter.close .next-note::before { animation: blink 1s ease-in-out infinite; }
 @keyframes bump { 50% { transform: scale(1.35); } }
 
 .twist { min-height: calc(100dvh - 140px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px; padding: 0 24px; }
@@ -640,7 +633,7 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 .card.gift.seen .g { animation: pop-in .6s var(--spring) .12s both; }
 @keyframes pop-in { from { transform: translateY(16px) scale(.6); opacity: 0; } }
 .card.gift .tag { font: 600 .625rem/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-.card-cap { font: var(--t-caption); font-size: .875rem; line-height: 1.35; color: var(--ink-2); margin-top: 5px; }
+.card-cap { font: var(--t-caption); font-size: .9375rem; line-height: 1.4; color: #45414b; margin-top: 6px; text-wrap: pretty; }
 .card-cap b { font-weight: 650; color: var(--ink); }
 
 /* rarity: a little extra light, still clearly a gift, never a note */
@@ -661,40 +654,68 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 }
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 
-/* ── Notes from Hrishi: everything a gift is not. Big, dark, serif, spaced out. ── */
+/* ── Notes from Hrishi: everything a gift is not. ──
+   Gifts are light, small and quiet. Notes are dark, big, gold, glowing and
+   surrounded by space, so the eye finds them before it reads them.
+   The magnet: each note is a scroll-snap point. When a scroll comes to rest
+   near one, the browser pulls it to the middle of the screen, and a fast
+   flick stops on it instead of flying past (scroll-snap-stop). */
 .card.note, .card.golden, .card.aside, .card.last {
-  margin: 22px 0; padding: 30px 26px 32px; border-radius: var(--r-l); text-align: center;
+  margin: 28px 0; padding: 30px 26px 32px; border-radius: var(--r-l); text-align: center;
   contain-intrinsic-size: auto 340px;
+  scroll-snap-align: center; scroll-snap-stop: always;
   transform: translateY(30px) scale(.94) rotate(-1.5deg);
 }
 .card.note.seen, .card.golden.seen, .card.aside.seen, .card.last.seen { transform: none; }
-.card.note, .card.aside, .card.last {
-  background: radial-gradient(120% 80% at 50% 0%, #2c2a31, var(--ink) 70%); color: #fff;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / .06) inset, 0 24px 50px -18px rgb(226 35 26 / .55);
+
+/* notes: midnight wine with gold foil type and a hairline gold edge */
+.card.note, .card.aside {
+  --foil: linear-gradient(100deg, #f9e3a1 10%, #e9b04c 40%, #fff2c8 52%, #e2a53a 64%, #f6d98a 90%);
+  color: #fff;
+  border: 1px solid transparent;
+  background: radial-gradient(130% 90% at 50% 0%, #4a1a27, #2a1419 55%, #1c1b1f) padding-box,
+              linear-gradient(160deg, rgb(246 210 125 / .9), rgb(246 210 125 / .15) 40%, rgb(246 210 125 / .15) 60%, rgb(246 210 125 / .8)) border-box;
+  box-shadow: 0 26px 56px -20px rgb(122 24 40 / .75), 0 0 0 6px rgb(231 165 47 / .08);
 }
-.card.note.seen, .card.aside.seen, .card.last.seen { animation: note-glow 3.6s ease-in-out .6s infinite; }
-@keyframes note-glow { 50% { box-shadow: 0 0 0 1px rgb(255 255 255 / .06) inset, 0 24px 60px -12px rgb(226 35 26 / .8); } }
-.seal {
-  display: inline-flex; align-items: center; gap: 7px;
-  font: 600 .6875rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; color: #ff8a83;
+.card.note.seen, .card.aside.seen { animation: note-glow 3.6s ease-in-out .6s infinite; }
+@keyframes note-glow { 50% { box-shadow: 0 30px 70px -16px rgb(122 24 40 / .9), 0 0 0 9px rgb(231 165 47 / .14); } }
+.card.note h3, .card.aside h3 {
+  background: var(--foil); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.seal::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-.card.note img, .card.golden img, .card.aside img, .card.last img { display: block; width: 72px; margin: 18px auto 10px; }
+.card.note.seen h3, .card.aside.seen h3 { animation: foil 4s ease-in-out 1s infinite; }
+@keyframes foil { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+.card.note::after, .card.aside::after {   /* a slow light sweep, like foil catching the light */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgb(255 236 190 / .1) 48%, transparent 58%);
+  background-size: 260% 100%; animation: sheen 4.5s ease-in-out infinite;
+}
+
+.seal { display: inline-flex; align-items: center; gap: 7px; font: 600 .6875rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: #f1c97a; }
+.seal::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5e, var(--accent) 60%, #8c0f0a); box-shadow: 0 0 10px rgb(226 35 26 / .8); }
+.card.note img, .card.golden img, .card.aside img, .card.last img { display: block; width: 72px; margin: 18px auto 10px; filter: drop-shadow(0 10px 16px rgb(0 0 0 / .3)); }
 .card.seen img { animation: pop-in .7s var(--spring) .15s both; }
-/* the voice changes: Hrishi writes in the serif */
+/* Hrishi's voice is the serif */
 .card.note h3, .card.golden h3, .card.aside h3, .card.last h3 {
-  font-family: var(--font-flirt); font-style: italic; font-weight: 400; font-size: 2.1rem; line-height: 1.08; letter-spacing: -.01em;
+  font-family: var(--font-flirt); font-style: italic; font-weight: 400; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.01em; padding: 0 .06em;
 }
 .card.note p, .card.golden p, .card.last p { font: var(--t-body); margin-top: 10px; }
-.card.note p, .card.last p { color: rgb(255 255 255 / .78); }
+.card.note p, .card.aside p { color: rgb(255 244 230 / .82); }
+.card.aside p { font: var(--t-body); font-size: 1.25rem; margin-top: 8px; }
 .card.note small, .card.golden small, .card.aside small, .card.last small { display: block; margin-top: 12px; font: var(--t-caption); }
-.card.note small, .card.aside small { color: rgb(255 255 255 / .55); }
+.card.note small, .card.aside small { color: rgb(255 236 210 / .6); }
 
-.card.golden { background: linear-gradient(160deg, #fffaf0, var(--gold-soft) 55%, #ffe3a3); box-shadow: inset 0 0 0 1.5px rgb(231 165 47 / .55), 0 24px 50px -16px rgb(231 165 47 / .7); }
-.card.golden .seal { color: #9a6408; }
-.card.golden .seal::before { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-.card.golden p { color: var(--ink-2); }
-.card.golden small { color: #9a6408; }
+/* golden cards (25, 100): real gold foil that catches the light */
+.card.golden {
+  color: #3b2606;
+  background: linear-gradient(135deg, #fff6d6 0%, #f7d36b 28%, #e7a52f 52%, #fbe29a 70%, #d9961f 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), inset 0 -10px 30px rgb(150 90 10 / .25), 0 26px 56px -18px rgb(214 140 20 / .85);
+}
+.card.golden::after { background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .7) 48%, transparent 60%); background-size: 260% 100%; animation: sheen 2.8s ease-in-out infinite; }
+.card.golden .seal { color: #6e4504; }
+.card.golden h3 { color: #2b1a02; }
+.card.golden p { color: #4a3110; }
+.card.golden small { color: #6e4504; font-weight: 600; }
 .card.finale { padding: 38px 24px 40px; }
 .card.finale img { width: 104px; }
 .card.finale.seen img { animation: pop-in .7s var(--spring) .15s both, bob 2.6s ease-in-out 1s infinite; }
@@ -702,15 +723,16 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 
 /* 200 and 500: one loud line, slammed in */
 .card.aside h3 { font-size: 3rem; }
-.card.aside.seen h3 { animation: slam .55s var(--spring) .1s both; }
+.card.aside.seen h3 { animation: slam .55s var(--spring) .1s both, foil 4s ease-in-out 1s infinite; }
 
-/* 1000: the last word. No glow, no tricks. Just space and quiet. */
-.card.last { margin: 60px 0 40px; padding: 44px 28px 46px; background: #141317; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .5); }
-.card.last.seen { animation: none; }
-.card.last h3 { font-size: 2.6rem; }
+/* 1000: the last word. Night sky, moonlight, nothing else. */
+.card.last { margin: 60px 0 40px; padding: 44px 28px 46px; color: #fff; background: radial-gradient(90% 60% at 50% 20%, #2a2f4a, #12131c 70%); box-shadow: 0 30px 60px -20px rgb(18 19 40 / .7); }
+.card.last img { width: 84px; filter: drop-shadow(0 0 28px rgb(255 226 150 / .55)); }
+.card.last h3 { font-size: 2.6rem; color: #fbefc8; }
+.card.last p { color: rgb(235 235 255 / .78); }
+.card.last .seal { color: #c9cbe8; }
 .card.last.seen h3 { animation: appear 1.2s var(--ease) .5s both; }
 .card.last.seen p { animation: appear 1.2s var(--ease) 1.6s both; }
-.card.last.seen small { animation: appear 1.2s var(--ease) 2.8s both; font-family: var(--font-flirt); font-style: italic; font-size: 1.25rem; color: #ff8a83; }
 
 .sentinel { height: 1px; }
 
@@ -726,4 +748,18 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* very small phones (original iPhone SE, 320 px): keep the huddle header on one line
+   and show only the latest chat message, so nobody's face is covered */
+@media (max-width: 350px) {
+  .huddle-head .eyebrow { font-size: .625rem; letter-spacing: .06em; white-space: nowrap; }
+  .chat .msg:not(:last-child) { display: none; }
+}
+/* short screens: keep room for the crew, tighten the logbook instead */
+@media (max-height: 620px) {
+  .lab { min-height: 160px; }
+  .months .chip { height: 38px; }
+  .days .chip { height: 32px; }
+  #date-card { padding-top: 16px; padding-bottom: 16px; }
 }
