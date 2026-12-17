@@ -1,70 +1,86 @@
-// Screen 4: Option A vs Option B. Each box opens to an animal pushing a
-// bouquet toward the screen. She can open both; "Thank you" moves on to the twist.
+// Screen 4: Gift A vs Gift B. Each opens a sheet where a named character
+// offers a hand-tied bunch of flowers toward the viewer. She can open both.
 import { sfx, buzz } from '../audio.js';
 
 const GIFTS = {
   a: {
-    who: 'monkey_face',
-    flowers: ['sunflower', 'rose', 'sunflower'],
-    caption: '<b>Mango</b> the monkey picked these himself. Sunflowers because you’re sunshine. Roses because… well.',
+    name: 'Mango',
+    face: 'monkey_face',
+    tint: '#ffe7b8',
+    stems: ['sunflower', 'rose', 'sunflower'],
+    caption: '<b>Mango</b> picked these himself. Sunflowers because you’re sunshine. Roses because… well.',
   },
   b: {
-    who: 'rabbit_face',
-    flowers: ['tulip', 'blossom', 'tulip'],
-    caption: '<b>Bun-bun</b> brought tulips and blossoms. She won’t say who sent her. <span style="opacity:.6">(It was Hrishi.)</span>',
+    name: 'Bun-bun',
+    face: 'rabbit_face',
+    tint: '#ffd9e6',
+    stems: ['tulip', 'cherry_blossom', 'tulip'],
+    caption: '<b>Bun-bun</b> brought tulips and blossoms. She won’t say who sent her. <span class="muted">(It was Hrishi.)</span>',
   },
 };
-// left %, top %, width %, rotation: three stems fanned out in front of the animal
-const STEMS = [[6, 46, 40, -22], [31, 52, 42, 0], [56, 46, 40, 22]];
+// Three stems fanned from one point, so they read as a single tied bunch.
+const FAN = [-24, 0, 24];
 
 let app;
 const opened = new Set();
 
 export function init(a) {
   app = a;
-  document.querySelectorAll('.gift').forEach((btn) =>
-    btn.addEventListener('click', () => open(btn.dataset.gift)));
+  document.querySelectorAll('.tile').forEach((t) =>
+    t.addEventListener('click', () => open(t.dataset.gift)));
   document.getElementById('other-gift').addEventListener('click', () => {
+    const next = opened.has('a') ? 'b' : 'a';
     document.getElementById('reveal').hidden = true;
-    open(opened.has('a') ? 'b' : 'a');
+    open(next);
   });
   document.getElementById('thanks').addEventListener('click', () => app.go('feed'));
 }
 
 async function open(key) {
-  const box = document.querySelector(`.gift-${key}`);
+  const tile = document.querySelector(`.tile[data-gift="${key}"]`);
   if (!opened.has(key)) {
-    box.classList.add('shaking');
+    tile.classList.remove('tempt');
+    tile.classList.add('shaking');
     sfx.squeak(); buzz([20, 30, 20]);
     await new Promise((r) => setTimeout(r, 900));
-    box.classList.remove('shaking');
-    box.classList.add('opened');
+    tile.classList.remove('shaking');
+    tile.classList.add('opened');
     sfx.pop(); sfx.whoosh();
     opened.add(key);
-    await new Promise((r) => setTimeout(r, 350));
   }
   showReveal(key);
 }
 
 function showReveal(key) {
   const g = GIFTS[key];
+  const other = key === 'a' ? 'b' : 'a';
+
+  document.getElementById('reveal-label').textContent = `Gift ${key.toUpperCase()}`;
   const giver = document.getElementById('giver');
-  giver.innerHTML =
-    `<img class="who" src="assets/emoji/${g.who}.webp" alt="">` +
-    g.flowers.map((f, i) => {
-      const [l, t, w, r] = STEMS[i];
-      return `<img class="flower" src="assets/emoji/${f}.webp" alt="" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg;--i:${i}">`;
-    }).join('');
+  giver.style.setProperty('--tint', g.tint);
+  giver.innerHTML = `
+    <div class="disc"></div>
+    <img class="face" src="assets/emoji/${g.face}.webp" alt="${g.name}">
+    <div class="bunch">
+      ${g.stems.map((f, i) => `<img class="stem" src="assets/emoji/${f}.webp" alt="" style="--r:${FAN[i]}deg">`).join('')}
+      <img class="tie" src="assets/emoji/ribbon.webp" alt="">
+    </div>
+    <span class="name">${g.name}</span>`;
   document.getElementById('reveal-cap').innerHTML = g.caption;
-  document.getElementById('other-gift').hidden = opened.size === 2;
-  document.getElementById('gifts-hint').textContent = opened.size === 2 ? 'Both opened. Greedy. I like it.' : '…aren’t you curious about the other one?';
+
+  const otherBtn = document.getElementById('other-gift');
+  otherBtn.hidden = opened.has(other);
+  otherBtn.textContent = `Open Gift ${other.toUpperCase()}`;
+  document.querySelector('#reveal .btn-row').style.gridTemplateColumns = otherBtn.hidden ? '1fr' : '';
 
   const reveal = document.getElementById('reveal');
   reveal.hidden = false;
   reveal.style.animation = 'none'; void reveal.offsetWidth; reveal.style.animation = '';
-  setTimeout(() => { sfx.chime(); buzz(30); }, 500);
+  setTimeout(() => { sfx.chime(); buzz(30); }, 700);
 
-  // After the first reveal, the unopened box starts rattling to tempt her.
-  const other = document.querySelector(`.gift-${key === 'a' ? 'b' : 'a'}`);
-  if (!other.classList.contains('opened')) other.style.animationDuration = '1s';
+  // Back on the tiles, the unopened gift rattles to tempt her.
+  document.getElementById('gifts-hint').textContent =
+    opened.size === 2 ? 'Both opened. Greedy. I like it.' : 'Aren’t you curious about the other one?';
+  const otherTile = document.querySelector(`.tile[data-gift="${other}"]`);
+  if (!opened.has(other)) otherTile.classList.add('tempt');
 }

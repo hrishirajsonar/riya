@@ -1,10 +1,22 @@
 // All sound is synthesised with the Web Audio API: no audio files to
-// load, license, or break. Browsers only allow sound after a user tap,
-// so `unlock()` is called from the first button press.
+// load, license, or break.
+//
+// Mobile browsers are strict about sound:
+//  1. Nothing may play until the visitor taps. We try to start the audio
+//     engine on EVERY tap until it is actually running (one failed attempt
+//     used to leave the site silent for good).
+//  2. iPhones (Safari, Chrome, Instagram, WhatsApp all use the same engine)
+//     treat Web Audio as "ambient" sound, which the silent switch mutes.
+//     We ask for "playback" sound instead, like a video, which plays
+//     regardless of the switch: via navigator.audioSession where available,
+//     otherwise by briefly playing a silent <audio> element.
 
 let ctx = null;
 let master = null;
 let muted = false;
+let primed = false;
+
+const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'];
 
 export function unlock() {
   if (!ctx) {
@@ -15,8 +27,55 @@ export function unlock() {
     master.gain.value = muted ? 0 : 0.6;
     master.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (!primed) primeIOS();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  // A one-sample silent buffer started inside the tap "wakes" older WebKit.
+  const src = ctx.createBufferSource();
+  src.buffer = ctx.createBuffer(1, 1, 22050);
+  src.connect(ctx.destination);
+  src.start(0);
 }
+
+function primeIOS() {
+  primed = true;
+  try {
+    if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }
+  } catch {}
+  // Fallback: a short silent clip in an <audio> element switches the page to
+  // media playback on older iOS, so the silent switch no longer mutes us.
+  const el = new Audio(silentWav());
+  el.setAttribute('playsinline', '');
+  el.volume = 0.01;
+  el.play().catch(() => {});
+}
+
+// 0.1 s of silence as a WAV data URI (built here, so no extra file to ship).
+function silentWav() {
+  const n = 2205, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, str) => [...str].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  let bin = ''; new Uint8Array(buf).forEach((b) => { bin += String.fromCharCode(b); });
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+
+// Keep trying on every tap until the engine is running, then stop listening.
+function onGesture() {
+  unlock();
+  if (ctx && ctx.state === 'running') GESTURES.forEach((e) => removeEventListener(e, onGesture, true));
+}
+GESTURES.forEach((e) => addEventListener(e, onGesture, true));
+
+// Phones suspend audio when the app is backgrounded (e.g. switching to
+// WhatsApp and back); pick it up again on return.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ctx && ctx.state !== 'running') {
+    ctx.resume().catch(() => {});
+    GESTURES.forEach((e) => addEventListener(e, onGesture, true));
+  }
+});
 
 export function setMuted(m) {
   muted = m;

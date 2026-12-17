@@ -2,7 +2,7 @@
 // Only one is `.active` at a time; CSS handles the transition between them.
 // Each screen module exports `init(app)` (run once) and optionally `enter()`.
 
-import { unlock, setMuted, isMuted, sfx } from './audio.js';
+import { setMuted, isMuted, sfx } from './audio.js';
 import { CONFIG } from './config.js';
 import * as verify from './screens/verify.js';
 import * as sanctuary from './screens/sanctuary.js';
@@ -35,17 +35,16 @@ export const app = {
     mod?.enter?.(next.id);
   },
 
-  showMute() { document.getElementById('mute').hidden = false; },
+  showMute() { document.getElementById('mute').hidden = false; document.body.classList.add('has-mute'); },
 };
 
-// Sound unlock: the first tap anywhere wakes the audio engine.
-addEventListener('pointerdown', unlock, { once: true });
+// Sound unlock lives in audio.js: it retries on every tap until sound is running.
 
 // Mute toggle (shown from the jackpot onwards).
 const muteBtn = document.getElementById('mute');
 muteBtn.addEventListener('click', () => {
   setMuted(!isMuted());
-  muteBtn.textContent = isMuted() ? '🔇' : '🔊';
+  muteBtn.classList.toggle('off', isMuted());
   muteBtn.setAttribute('aria-label', isMuted() ? 'Unmute' : 'Mute');
 });
 

@@ -31,11 +31,22 @@ Everything personal is in **`js/config.js`**:
 
 Captions, animal names and gift names for the procedural feed are at the top of `js/screens/feed.js`.
 
+## Design system
+
+One canvas, one surface, one voice. It's all defined at the top of `css/style.css`:
+
+- **Colour:** warm paper background, white cards, one ink colour, and one accent (red) used for at most one word per screen.
+- **Type:** the system font (SF Pro on Apple devices, Roboto on Android) in five sizes: display, title, headline, body, caption, plus an uppercase eyebrow.
+- **Layout:** every screen is header → stage → actions, with the actions at the bottom in thumb reach.
+- **Components:** one button style, one speech bubble, one card, one icon button. All art is Fluent 3D emoji, so graphics never mix styles.
+
 ## Design decisions
 
 - **No framework or build.** Five screens don't need React, and with nothing to build there's nothing to break when deploying.
-- **Sound is synthesised** (`js/audio.js`, Web Audio API), so there are no audio files. It only starts after a tap,
-  which is what browsers require. The mute button appears from the jackpot onwards.
+- **Sound is synthesised** (`js/audio.js`, Web Audio API), so there are no audio files. Browsers allow sound only after a tap,
+  so the engine retries on every tap until it's running. On iPhone (Safari, Chrome, Instagram and WhatsApp all use the same engine),
+  web audio counts as "ambient" sound and the silent switch mutes it. The site asks for "playback" audio instead,
+  like a video, through `navigator.audioSession` or a silent `<audio>` fallback.
 - **The feed is procedural.** About 48 animals × 46 gifts × 37 names × 26 caption templates, dealt from shuffled
   "bags" so there are no immediate repeats. Cards are added 8 at a time via `IntersectionObserver`, and
   `content-visibility: auto` lets the browser skip rendering off-screen cards.
@@ -53,5 +64,4 @@ Then open http://localhost:8000. Use a server rather than opening the file direc
 
 - 3D emoji: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT), see `assets/emoji/LICENSE`
 - Confetti: [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), see `vendor/confetti.LICENSE`
-- Font: [Fredoka](https://fonts.google.com/specimen/Fredoka) (SIL OFL)
 - "Hrishi Fisher Scientific" is a parody. It is not affiliated with or endorsed by anyone.

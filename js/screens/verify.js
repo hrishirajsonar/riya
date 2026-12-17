@@ -25,10 +25,11 @@ export async function enter(id) {
   typed = true;
   // Typewriter speech bubble after the badge drops in.
   const bubble = document.getElementById('bubble');
+  const text = bubble.querySelector('span');
   await wait(900);
   bubble.classList.add('show');
   for (let i = 1; i <= LINE.length; i++) {
-    bubble.textContent = `“${LINE.slice(0, i)}”`;
+    text.textContent = `“${LINE.slice(0, i)}”`;
     await wait(38);
   }
 }
@@ -42,12 +43,12 @@ async function runScan(screen) {
 
   for (const step of SCAN) {
     const li = document.createElement('li');
-    li.innerHTML = `<span>${step.label}</span><span class="bar"><i></i></span>`;
+    li.innerHTML = `<span class="k">${step.label}</span><span class="bar"><i></i></span>`;
     log.append(li);
     await wait(30);
     li.querySelector('i').style.width = '100%';
     for (let k = 0; k < 6; k++) { sfx.tick(); await wait(110); }
-    li.lastElementChild.outerHTML = `<span class="ok">${step.result} ✓</span>`;
+    li.lastElementChild.outerHTML = `<span class="v">${step.result}</span>`;
     sfx.pop();
     await wait(250);
   }
@@ -56,7 +57,7 @@ async function runScan(screen) {
   badge.classList.add('stamped');
   sfx.stamp(); buzz(40);
   const done = document.createElement('li');
-  done.innerHTML = '<span class="ok">IDENTITY CONFIRMED. Hi Riya.</span>';
+  done.innerHTML = '<span class="done">Identity confirmed. Hi, Riya.</span>';
   log.append(done);
   sfx.chime();
   await wait(1300);

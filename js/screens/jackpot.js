@@ -5,7 +5,7 @@ import { sfx, buzz } from '../audio.js';
 
 const ICONS = ['cherries', 'gem_stone', 'money_bag', 'glowing_star', 'crown', 'red_heart', 'birthday_cake', 'four_leaf_clover', 'trophy'];
 const WORDS = ['HAPPY', 'BIRTHDAY', 'RIYA'];
-const ITEM_H = 86; // must match .strip > div height in CSS
+const ITEM_H = 92; // must match .strip > div height in CSS
 
 let app, played = false, confetti;
 
@@ -23,17 +23,25 @@ export function enter() {
   spin();
 }
 
+// Marquee bulbs around the slot card, with a chasing light pattern.
 function buildBulbs() {
   const el = document.getElementById('bulbs');
-  const n = 14;
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1);
-    for (const side of ['left', 'right']) {
-      const b = document.createElement('i');
-      b.style.cssText = `top:${t * 100}%;${side}:0`;
-      el.append(b);
-    }
-  }
+  const per = 11, inset = 11; // bulbs per long edge, px from the card edge
+  const spots = [];
+  for (let k = 0; k < per; k++) spots.push([`${inset}px`, `calc(${inset}px + (100% - ${inset * 2}px) * ${k / (per - 1)})`, 'top', 'left']);
+  for (let k = per - 1; k >= 0; k--) spots.push([`${inset}px`, `calc(${inset}px + (100% - ${inset * 2}px) * ${k / (per - 1)})`, 'bottom', 'left']);
+  const bulbs = spots.map(([v, h, vs, hs]) => {
+    const b = document.createElement('i');
+    b.style[vs] = v; b.style[hs] = h;
+    el.append(b);
+    return b;
+  });
+  let step = 0;
+  setInterval(() => {
+    if (!document.getElementById('s-jackpot').classList.contains('active')) return;
+    step++;
+    bulbs.forEach((b, k) => b.classList.toggle('lit', (k + step) % 3 === 0));
+  }, 160);
 }
 
 async function spin() {
@@ -61,13 +69,13 @@ async function spin() {
 
 function win() {
   const kicker = document.getElementById('jp-kicker');
-  kicker.textContent = 'JACKPOT!';
+  kicker.textContent = 'Jackpot';
   kicker.classList.add('win');
   document.getElementById('slot').classList.add('won');
   sfx.fanfare();
   buzz([80, 50, 80, 50, 200]);
 
-  const colors = ['#ffd34d', '#ff7aa8', '#7fe0c4', '#9ad4ff', '#ffffff', '#e2231a'];
+  const colors = ['#e2231a', '#e7a52f', '#ffb3d9', '#8fc9ff', '#7fd6a8', '#f5c86a'];
   confetti({ particleCount: 180, spread: 100, startVelocity: 55, origin: { y: 0.45 }, colors });
   const end = Date.now() + 3500;
   (function cannons() {
@@ -75,7 +83,7 @@ function win() {
     confetti({ particleCount: 6, angle: 120, spread: 60, origin: { x: 1, y: 0.8 }, colors });
     if (Date.now() < end) requestAnimationFrame(cannons);
   })();
-  setTimeout(() => confetti({ particleCount: 120, spread: 160, origin: { y: 0.2 }, shapes: ['star'], colors: ['#ffd34d', '#fff2a8'] }), 900);
+  setTimeout(() => confetti({ particleCount: 120, spread: 160, origin: { y: 0.2 }, shapes: ['star'], colors: ['#e7a52f', '#f5c86a'] }), 900);
 
   setTimeout(() => document.getElementById('jp-title').classList.add('show'), 400);
   setTimeout(() => document.getElementById('choose-gift').classList.add('show'), 1800);

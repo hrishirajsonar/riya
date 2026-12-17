@@ -22,28 +22,28 @@ export const CONFIG = {
 // fixed positions. Edit freely — `at` is the card number.
 // style: "note" (plain) or "golden" (rare gold card). finale: true adds a confetti burst.
 export const MILESTONES = [
-  { at: 10, style: 'note', emoji: 'smiling_face_with_hearts',
+  { at: 10, style: 'note', emoji: 'face_with_raised_eyebrow',
     title: 'Still here?', body: 'Bold of you to pretend this is about the animals.' },
 
-  { at: 25, style: 'golden', emoji: 'glowing_star',
+  { at: 25, style: 'golden', emoji: 'eyes',
     title: 'Golden card unlocked', body: 'Only people who secretly like me make it this far.',
     small: 'Not saying anything. Just saying.' },
 
-  { at: 40, style: 'note', emoji: 'sparkles',
+  { at: 40, style: 'note', emoji: 'boxing_glove',
     title: 'Beautiful. Loves to fight.', body: '…and apparently can’t stop scrolling. The profile is complete.' },
 
   { at: 60, style: 'note', emoji: 'cow_face',
     title: 'The animals are gossiping', body: 'They say you’re only still here because of me. I told them to stop.',
     small: '(I did not tell them to stop.)' },
 
-  { at: 80, style: 'note', emoji: 'hot_beverage',
+  { at: 80, style: 'note', emoji: 'face_with_hand_over_mouth',
     title: '80 cards.', body: 'Honestly, I’m flattered. Slightly worried about your screen time, but flattered.' },
 
-  { at: 100, style: 'golden', finale: true, emoji: 'crown',
-    label: '★ Card 100 · You made it ★',
-    title: 'Okay, just admit\u00a0it.', body: 'You secretly liked me all\u00a0along.\u00a0😌',
+  { at: 100, style: 'golden', finale: true, emoji: 'winking_face',
+    label: 'Card 100 · You made it',
+    title: 'Okay, just admit\u00a0it.', body: 'You secretly liked me all\u00a0along.',
     small: 'Happy birthday, Riya. Have the best year yet.' },
 
-  { at: 101, style: 'note', emoji: 'rainbow',
+  { at: 101, style: 'note', emoji: 'infinity',
     title: 'Anyway.', body: 'The gifts never stop. Neither do the animals. Scroll forever if you like.' },
 ];

@@ -42,7 +42,8 @@ const NAMES = ['Mochi', 'Biscuit', 'Pickle', 'Noodle', 'Waffles', 'Peanut', 'Mom
   'Dumpling', 'Gulab', 'Barfi', 'Cupcake', 'Pistachio', 'Marshmallow', 'Professor Snuggles', 'Captain Wiggles',
   'Lady Fluff', 'Coco', 'Bean', 'Pancake', 'Butterscotch', 'Rasmalai', 'Samosa', 'Jellybean', 'Kulfi'];
 const MONTHS = ['January', 'March', 'June', 'last Tuesday', 'the Jurassic period', 'breakfast', 'forever'];
-const BGS = ['#ffe3ec', '#e3f4ff', '#e6fbe8', '#fff3d6', '#efe6ff', '#ffe9dc', '#dff8f3', '#fdf0ff', '#f1f7d8', '#ffeef0'];
+// Soft tints for the disc behind each animal: variety without breaking the white-card system.
+const TINTS = ['#fde2e4', '#e2ecfb', '#e3f3e6', '#fcefd3', '#ebe5fb', '#fbe6d9', '#dcf2ee', '#f6e4f3'];
 
 const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -87,7 +88,7 @@ function bag(items) {
     return pool.pop();
   };
 }
-const nextAnimal = bag(ANIMALS), nextGift = bag(GIFTS), nextName = bag(NAMES), nextT = bag(T), nextBg = bag(BGS);
+const nextAnimal = bag(ANIMALS), nextGift = bag(GIFTS), nextName = bag(NAMES), nextT = bag(T), nextTint = bag(TINTS);
 
 let screen, feedEl, count = 0, claimed = 0, seenObs, moreObs;
 const milestones = new Map(MILESTONES.map((m) => [m.at, m]));
@@ -154,14 +155,15 @@ function giftCard(i) {
   const second = Math.random() < 0.55 ? nextGift()[0] : null;
   const name = nextName();
   let caption = nextT()(name, aName, gName, i);
-  if (tier === 'legendary') caption = `🏆 LEGENDARY DROP. <b>${name}</b> the ${aName} brought ${gName}. This happens to 1 in 60 people. Well, 1 person.`;
+  if (tier === 'legendary') caption = `Legendary drop. <b>${name}</b> the ${aName} brought ${gName}. This happens to 1 in 60 people. Well, 1 person.`;
 
   const el = document.createElement('article');
   el.className = `card ${tier}`;
-  el.style.setProperty('--bg', nextBg());
+  el.style.setProperty('--tint', nextTint());
   el.innerHTML = `
-    <div class="card-top"><span>Gift #${String(i).padStart(3, '0')}</span><span>${tier === 'common' ? 'for Riya' : tier === 'rare' ? '✨ rare' : '🌈 legendary'}</span></div>
+    <div class="card-top"><span class="tag">Gift ${String(i).padStart(3, '0')}</span><span class="tag">${tier === 'common' ? 'For Riya' : tier === 'rare' ? 'Rare' : 'Legendary'}</span></div>
     <div class="card-art">
+      <div class="disc"></div>
       <img class="a" src="assets/emoji/${aFile}.webp" alt="${aName}" loading="lazy">
       <img class="g g1" src="assets/emoji/${gFile}.webp" alt="" loading="lazy">
       ${second ? `<img class="g g2" src="assets/emoji/${second}.webp" alt="" loading="lazy">` : ''}
@@ -174,7 +176,7 @@ function milestoneCard(m) {
   const el = document.createElement('article');
   el.className = `card ${m.style}${m.finale ? ' finale' : ''}`;
   el.innerHTML = `
-    <div class="card-top"><span>${m.label || (m.style === 'golden' ? '★ golden card ★' : 'a note')}</span></div>
+    <div class="card-top"><span class="tag">${m.label || (m.style === 'golden' ? 'Golden card' : 'A note')}</span></div>
     <img src="assets/emoji/${m.emoji}.webp" alt="">
     <h3>${m.title}</h3>
     <p>${m.body}</p>
@@ -185,14 +187,18 @@ function milestoneCard(m) {
 function onCardTap(e) {
   const card = e.target.closest('.card');
   if (!card) return;
-  card.classList.remove('loved'); void card.offsetWidth; card.classList.add('loved');
+  card.querySelector('.love')?.remove();
+  const heart = document.createElement('img');
+  heart.className = 'love'; heart.src = 'assets/emoji/red_heart.webp'; heart.alt = '';
+  card.append(heart);
+  setTimeout(() => heart.remove(), 800);
   sfx.pop(); buzz(10);
 }
 
 // Card 100: a confetti burst and the fanfare when it scrolls into view.
 function celebrate() {
   sfx.brass(); buzz([80, 50, 200]);
-  const colors = ['#ffd34d', '#ff7aa8', '#e2231a', '#ffffff'];
+  const colors = ['#e2231a', '#e7a52f', '#ffb3d9', '#8fc9ff', '#7fd6a8'];
   confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors });
-  setTimeout(() => confetti({ particleCount: 100, spread: 160, origin: { y: 0.3 }, shapes: ['star'], colors: ['#ffd34d', '#fff2a8'] }), 600);
+  setTimeout(() => confetti({ particleCount: 100, spread: 160, origin: { y: 0.3 }, shapes: ['star'], colors: ['#e7a52f', '#f5c86a'] }), 600);
 }

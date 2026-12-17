@@ -10,15 +10,15 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const STORE_KEY = 'riya-unlocked';
 
-// [emoji file, left %, top %, size px, hop duration s]
+// [emoji file, centre x %, top %, size px, hop duration s]: three loose rows
 const CRITTERS = [
-  ['rabbit_face', 6, 20, 62, 1.3], ['cow_face', 70, 17, 74, 1.7], ['baby_chick', 40, 27, 50, 1.0],
-  ['pig_face', 18, 33, 60, 1.5], ['ewe', 58, 31, 66, 1.6], ['dog_face', 82, 33, 56, 1.2],
-  ['hatching_chick', 32, 41, 44, 0.9], ['goat', 2, 43, 58, 1.8], ['duck', 74, 44, 50, 1.1],
+  ['rabbit_face', 16, 2, 58, 1.3], ['baby_chick', 50, 8, 46, 1.0], ['cow_face', 84, 0, 66, 1.7],
+  ['pig_face', 30, 34, 58, 1.5], ['ewe', 68, 32, 64, 1.6],
+  ['goat', 10, 62, 56, 1.8], ['hatching_chick', 46, 66, 42, 0.9], ['dog_face', 66, 64, 54, 1.2], ['duck', 90, 62, 48, 1.1],
 ];
 const SAYINGS = [
-  'thank u riya 🥹', '🥬 > 🍗', 'she’s our hero', 'moo (respectfully)', 'alive & thriving',
-  'riya for president', 'best human', 'we owe her everything', 'not on the menu 😌', 'happy bday mom',
+  'thank u riya', 'she’s our hero', 'moo, respectfully', 'alive & thriving', 'riya for president',
+  'best human', 'we owe her everything', 'not on the menu', 'happy bday!', 'veggies only, sir',
 ];
 const LIES = [
   'You’re lying.', 'Still lying.', 'The cow is disappointed in you.',
@@ -44,7 +44,7 @@ function buildMeadow() {
     const c = document.createElement('div');
     c.className = 'critter';
     c.style.cssText = `left:${left}%;top:${top}%;--size:${size}px;--dur:${dur}s;--delay:${(Math.random() * -2).toFixed(2)}s`;
-    c.innerHTML = `<img src="assets/emoji/${name}.webp" alt=""><span class="say"></span>`;
+    c.innerHTML = `<div class="bod"><img src="assets/emoji/${name}.webp" alt=""><span class="say"></span></div><i class="shadow"></i>`;
     c.addEventListener('pointerdown', (e) => {
       sfx.squeak(); buzz(8);
       c.classList.remove('boing'); void c.offsetWidth; c.classList.add('boing');
@@ -74,10 +74,10 @@ function chatter() {
 }
 
 function heart(x, y) {
-  const h = document.createElement('span');
-  h.className = 'heart-pop';
-  h.textContent = ['💚', '💖', '✨', '🌿'][Math.floor(Math.random() * 4)];
-  h.style.left = `${x - 12}px`; h.style.top = `${y - 30}px`;
+  const h = document.createElement('img');
+  h.className = 'pop';
+  h.src = `assets/emoji/${Math.random() < 0.6 ? 'red_heart' : 'sparkles'}.webp`;
+  h.style.left = `${x - 14}px`; h.style.top = `${y - 34}px`;
   document.getElementById('s-sanctuary').append(h);
   setTimeout(() => h.remove(), 1000);
 }
@@ -136,10 +136,10 @@ function check(m, d) {
   }
 
   msg.className = 'date-msg good';
-  msg.textContent = 'Okay… it’s really you. 🥹';
+  msg.textContent = 'Okay. It’s really you.';
   sfx.success(); buzz([20, 30, 20]);
   meadow.classList.add('party');
-  document.querySelectorAll('.critter').forEach((c, i) => setTimeout(() => say(c, ['yay!!', 'it’s her!', '🥳', 'RIYA!!'][i % 4]), i * 80));
+  document.querySelectorAll('.critter').forEach((c, i) => setTimeout(() => say(c, ['yay!', 'it’s her!', 'finally!', 'RIYA!'][i % 4]), i * 80));
 
   const open = app.preview || localStorage.getItem(STORE_KEY) || isBirthdayWindow(new Date());
   setTimeout(() => {
