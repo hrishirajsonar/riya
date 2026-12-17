@@ -7,7 +7,7 @@
 // bottom becomes visible (IntersectionObserver), and `content-visibility:auto`
 // in CSS lets the browser skip rendering cards that are off-screen.
 import confetti from '../../vendor/confetti.js';
-import { MILESTONES, TICKET } from '../config.js';
+import { MILESTONES } from '../config.js';
 import { sfx, buzz } from '../audio.js';
 
 const ANIMALS = Object.entries({
@@ -103,6 +103,7 @@ export function init() {
       e.target.classList.add('seen');
       seenObs.unobserve(e.target);
       bumpCounter();
+      if (e.target.classList.contains('finale')) celebrate();
       if (e.target.classList.contains('golden') || e.target.classList.contains('legendary')) {
         sfx.success(); buzz([20, 40, 20]);
       } else if (e.target.classList.contains('rare')) sfx.coin();
@@ -169,10 +170,9 @@ function giftCard(i) {
 
 function milestoneCard(m) {
   const el = document.createElement('article');
-  if (m.style === 'ticket') return ticketCard(el);
-  el.className = `card ${m.style}`;
+  el.className = `card ${m.style}${m.finale ? ' finale' : ''}`;
   el.innerHTML = `
-    <div class="card-top"><span>${m.style === 'golden' ? '★ golden card ★' : 'a note'}</span></div>
+    <div class="card-top"><span>${m.label || (m.style === 'golden' ? '★ golden card ★' : 'a note')}</span></div>
     <img src="assets/emoji/${m.emoji}.webp" alt="">
     <h3>${m.title}</h3>
     <p>${m.body}</p>
@@ -180,35 +180,17 @@ function milestoneCard(m) {
   return el;
 }
 
-function ticketCard(el) {
-  el.className = 'card ticket';
-  el.innerHTML = `
-    <div class="ticket-body">
-      <p class="ticket-head">${TICKET.headline}</p>
-      <p class="ticket-label">Prize</p>
-      <p class="ticket-prize">${TICKET.prize}</p>
-      <div class="ticket-perf"></div>
-      <ul class="ticket-fine">${TICKET.fineprint.map((f) => `<li>${f}</li>`).join('')}</ul>
-      <button class="btn btn-primary ticket-btn" data-claim>Claim prize</button>
-      <div class="ticket-stamp">CLAIMED</div>
-    </div>
-    <p class="ticket-after">${TICKET.claimed}</p>`;
-  return el;
-}
-
 function onCardTap(e) {
-  const claim = e.target.closest('[data-claim]');
-  if (claim) {
-    const card = claim.closest('.card');
-    if (card.classList.contains('claimed-ticket')) return;
-    card.classList.add('claimed-ticket');
-    claim.textContent = 'Claimed ✓';
-    sfx.stamp(); sfx.success(); buzz([60, 40, 200]);
-    confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors: ['#ffd34d', '#ff7aa8', '#e2231a', '#ffffff'] });
-    return;
-  }
   const card = e.target.closest('.card');
-  if (!card || card.classList.contains('ticket')) return;
+  if (!card) return;
   card.classList.remove('loved'); void card.offsetWidth; card.classList.add('loved');
   sfx.pop(); buzz(10);
+}
+
+// Card 100: a confetti burst and the fanfare when it scrolls into view.
+function celebrate() {
+  sfx.fanfare(); buzz([80, 50, 200]);
+  const colors = ['#ffd34d', '#ff7aa8', '#e2231a', '#ffffff'];
+  confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors });
+  setTimeout(() => confetti({ particleCount: 100, spread: 160, origin: { y: 0.3 }, shapes: ['star'], colors: ['#ffd34d', '#fff2a8'] }), 600);
 }

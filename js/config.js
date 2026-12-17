@@ -20,45 +20,36 @@ export const CONFIG = {
 
 // The "flirt track": special cards dropped into the infinite feed at
 // fixed positions. Edit freely — `at` is the card number.
-// style: "note" (plain), "golden" (rare gold card), "ticket" (the finale).
+// style: "note" (plain) or "golden" (rare gold card). finale: true adds a confetti burst.
 export const MILESTONES = [
   { at: 5,  style: 'note',   emoji: 'smiling_face_with_hearts',
     title: 'Still here?', body: 'RESPECT. 🫡' },
 
   { at: 10, style: 'golden', emoji: 'glowing_star',
     title: 'Golden card unlocked', body: 'I love that you’re here.',
-    small: 'It’s the rarest card in the deck. Seemed fitting.' },
+    small: 'Rarest card in the deck. Felt right.' },
 
   { at: 20, style: 'note', emoji: 'sparkles',
-    title: 'I knew you’d keep going.', body: 'You never let anything win. Not arguments, not deadlines, and apparently not this feed either.' },
+    title: 'I knew you’d keep going.', body: 'You never back down from anything. Honestly? It’s a little attractive.' },
 
   { at: 30, style: 'note', emoji: 'sunflower',
-    title: 'You seem to think', body: 'nobody notices how much brighter a room gets when you walk in. Somebody does.' },
+    title: 'You seem to…', body: '…act like you don’t know you’re the most fun person in the office. You know.' },
 
   { at: 45, style: 'note', emoji: 'cow_face',
-    title: 'Fun fact', body: 'The animals are happy because you don’t eat them. I’m happy for a completely different reason.' },
+    title: 'Fun fact', body: 'The animals are happy because you don’t eat them. I’m happy for completely unrelated reasons.' },
 
   { at: 60, style: 'note', emoji: 'love_letter',
-    title: 'Confession', body: 'I made a hundred cards because one card felt like too little, and saying it out loud felt like too much.' },
+    title: 'Plot twist', body: 'These gifts were never really from the animals.',
+    small: 'The cow was just the delivery guy.' },
 
   { at: 80, style: 'golden', emoji: 'sparkling_heart',
-    title: 'Okay, real talk.', body: 'Talking to you is the best part of my workday.',
-    small: 'Most days, the best part of my day.' },
+    title: 'Okay, honestly?', body: 'You’re the best. I’d love to hang out sometime. No animals required.',
+    small: '(Fine. One animal.)' },
 
-  { at: 100, style: 'ticket' },
+  { at: 100, style: 'golden', finale: true, emoji: 'crown',
+    label: '★ Card 100 · You made it ★',
+    title: 'I knew you were the\u00a0one.', body: 'Boyfriend? Break up with him and come with me.\u00a0😌' },
 
   { at: 101, style: 'note', emoji: 'rainbow',
     title: 'Anyway.', body: 'The gifts never stop. Neither do the animals. Scroll forever if you like.' },
 ];
-
-// The finale ticket (card 100).
-export const TICKET = {
-  headline: 'JACKPOT TICKET',
-  prize: 'One dinner with Hrishi',
-  fineprint: [
-    'Coffee also accepted if you’re scared.',
-    'Valid whenever you say yes.',
-    'Non-transferable. Non-refundable. Non-negotiable.',
-  ],
-  claimed: 'Screenshot this and send it to me. That’s how claiming works. 🎟️',
-};

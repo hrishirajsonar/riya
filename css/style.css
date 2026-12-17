@@ -523,32 +523,10 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 .card.golden img { width: 84px; margin: 16px auto 10px; }
 .card.golden small { display: block; margin-top: 10px; font-size: .85rem; opacity: .75; }
 
-/* the finale ticket */
-.card.ticket { background: none; box-shadow: none; padding: 0; overflow: visible; }
-.ticket-body {
-  position: relative;
-  background: linear-gradient(160deg, #fff7da, #ffe08a);
-  border-radius: 20px; padding: 26px 22px 20px; text-align: center; color: #3b2400;
-  box-shadow: 0 20px 40px -16px rgb(120 70 0 / .55);
-  -webkit-mask: radial-gradient(circle 14px at 0 64%, transparent 98%, #000) ,radial-gradient(circle 14px at 100% 64%, transparent 98%, #000);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-.ticket-head { font-family: var(--display); font-weight: 700; letter-spacing: .25em; color: var(--red); font-size: .9rem; }
-.ticket-prize { font-family: var(--display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; margin: 10px 0 4px; }
-.ticket-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .15em; opacity: .6; margin-top: 4px; }
-.ticket-perf { border-top: 3px dashed rgb(59 36 0 / .25); margin: 18px -22px 14px; }
-.ticket-fine { list-style: none; font-size: .85rem; line-height: 1.6; opacity: .8; }
-.ticket-btn { margin-top: 16px; width: 100%; }
-.card.claimed-ticket .ticket-btn { visibility: hidden; }
-.ticket-stamp {
-  position: absolute; top: auto; bottom: 8px; left: 50%; translate: -50% -50%;
-  border: 5px solid #12a150; color: #12a150; border-radius: 12px; padding: 4px 16px;
-  font-weight: 900; font-size: 2rem; letter-spacing: .1em; background: rgb(255 255 255 / .75);
-  transform: rotate(-12deg) scale(3); opacity: 0; pointer-events: none;
-}
-.card.claimed-ticket .ticket-stamp { animation: stamp .35s cubic-bezier(.2, 1.4, .4, 1) forwards; }
-.ticket-after { margin-top: 14px; font-family: var(--display); font-weight: 600; font-size: 1.05rem; text-align: center; color: var(--ink); opacity: 0; }
-.card.claimed-ticket .ticket-after { animation: appear .5s var(--spring) forwards .4s; }
+/* card 100 */
+.card.finale { padding: 40px 24px; }
+.card.finale img { width: 110px; animation: bob 2.2s ease-in-out infinite; }
+.card.finale h3 { font-size: 1.8rem; line-height: 1.15; }
 
 .sentinel { height: 1px; }
 

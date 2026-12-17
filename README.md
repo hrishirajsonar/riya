@@ -14,7 +14,7 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 | 2 | Vegetarian animal sanctuary + birthday gate | `js/screens/sanctuary.js` |
 | 3 | Slot-machine jackpot, confetti, fanfare | `js/screens/jackpot.js` |
 | 4 | Gift A / Gift B → animal hands over flowers | `js/screens/gifts.js` |
-| 5 | "Okay, I lied": an endless gift feed with milestone notes and the finale ticket | `js/screens/feed.js` |
+| 5 | "Okay, I lied": an endless gift feed with milestone notes and a card-100 finale | `js/screens/feed.js` |
 
 `js/app.js` is the tiny router: each screen is a full-viewport `<section>`, and the
 active one gets the `.active` class. The CSS in `css/style.css` handles the transitions.
@@ -27,7 +27,7 @@ Everything personal is in **`js/config.js`**:
   Once it's unlocked on a device, it stays unlocked there (localStorage).
 - `allowPreview`: set to `false` to disable `?preview=1`.
 - `MILESTONES`: the special cards in the feed (card 5, 10, 20 … 100). Change the text or the positions freely.
-- `TICKET`: the finale card.
+  `finale: true` gives a card the confetti burst (card 100).
 
 Captions, animal names and gift names for the procedural feed are at the top of `js/screens/feed.js`.
 
