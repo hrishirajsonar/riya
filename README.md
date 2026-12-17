@@ -13,8 +13,8 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 | 1 | TRO West Lab "Birthday Clearance Portal": ID badge → Face ID-style verification panel (or an "Access denied" incident report with a way back in) | `js/screens/verify.js` |
 | 2 | TRO West Lab birthday huddle: colleagues behind a lab bench post birthday wishes as chat messages while the song plays softly; tap anyone, and William talks back. The birthday question is "sign the birthday logbook" | `js/screens/sanctuary.js` |
 | 3 | Slot-machine jackpot, confetti, fanfare | `js/screens/jackpot.js` |
-| 4 | Gift A / Gift B → an incoming video call that keeps ringing until she answers. Mango or Bun-bun plays a short script: she takes the flowers and picks a reply, and lines change if the other one called first | `js/screens/gifts.js` |
-| 5 | "Okay, I lied": an endless gift feed with milestone notes and a card-100 finale | `js/screens/feed.js` |
+| 4 | Gift A / Gift B → an incoming video call that keeps ringing until she answers. Mango or Bun-bun delivers Hrishi's flowers in a short script; she taps "Take the flowers", and tapping the video skips ahead | `js/screens/gifts.js` |
+| 5 | "Two was never enough": an endless gift feed with milestone notes and a card-100 finale | `js/screens/feed.js` |
 
 `js/app.js` is the tiny router: each screen is a full-viewport `<section>`, and the
 active one gets the `.active` class. The CSS in `css/style.css` handles the transitions.
@@ -33,8 +33,7 @@ Captions, animal names and gift names for the procedural feed are at the top of 
 
 - **Huddle crew and their lines:** `CREW` at the top of `js/screens/sanctuary.js`. Colleagues only say warm,
   work-flavoured wishes; the flirting stays with the scan, Mango and Bun-bun.
-- **Call scripts:** `GIFTS` in `js/screens/gifts.js`. A script is a list of beats: `say`, `flowers`, `ask` (reply choices with
-  their own branch) and `end`.
+- **Call scripts:** `GIFTS` in `js/screens/gifts.js`. A script is a list of beats: `say`, `flowers` and `end`.
 - **Mango and Bun-bun art:** `assets/img/mango.webp`, `assets/img/bun.webp` (circular, 600 px).
 
 ## Design system

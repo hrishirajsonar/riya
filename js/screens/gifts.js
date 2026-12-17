@@ -1,12 +1,12 @@
-// Screen 4: Gift A vs Gift B. Each gift "calls" her on video: Mango (cool,
-// thinks he's charming) or Bun-bun (sweet, secretly cheeky, a bit possessive).
+// Screen 4: Gift A vs Gift B. Whichever she picks, a character delivers it
+// for Hrishi over a video call: Mango (cool, confident) or Bun-bun (sweet,
+// a little cheeky). She's never met them, so they only talk about her and
+// about who sent them.
 //
-// The call is a tiny screenplay: a list of beats played in order.
-//   { say, sound }          the character says a line (caption + sound + bounce)
-//   { flowers }             she taps "Take the flowers"; they fly into her window
-//   { ask: [[label, beats], …] }  she picks a reply; that branch plays
-//   { end }                 show the end-of-call buttons
-// Some lines depend on whether the other gift has already called.
+// The call is a short script: a list of beats played in order.
+//   { say, sound }   a line (caption + sound + bounce). Tap the video to skip ahead.
+//   { flowers }      she taps "Take the flowers"; they fly into her window
+//   { end }          show the end-of-call buttons
 //
 // Declining never works: the call keeps ringing until she answers herself.
 import { sfx, buzz, animal } from '../audio.js';
@@ -18,24 +18,15 @@ const GIFTS = {
     bg: '#fdbd97',
     flowers: ['sunflower', 'rose', 'sunflower'],
     sound: (m) => animal.monkey(m),
-    script: (otherCalled) => [
-      { say: 'Riya. It’s Mango. …Yeah. <i>That</i> Mango.', sound: 'cool' },
-      otherCalled
-        ? { say: 'The bunny called first? Cute. Now meet the upgrade.', sound: 'cool' }
-        : { say: 'Heard it’s your birthday. Figured you’d want to see this face.', sound: 'happy' },
-      { say: 'Sunflowers, ’cause you’re sunshine. The rose is just a rose. Don’t read into it.' },
+    script: [
+      { say: 'Riya! Happy birthday!', sound: 'happy' },
+      { say: 'Okay, wow. The camera doesn’t do you justice.', sound: 'cool' },
+      { say: 'I’m Mango. Hrishi sent me, with these.' },
+      { say: 'Sunflowers, because you light up the lab. And a rose, because… well.' },
       { flowers: 'Take the flowers' },
-      { say: 'Smooth, right? I practised.', sound: 'happy' },
-      { say: 'Real question. Who’s your favourite: me, or the bunny?' },
-      { ask: [
-        ['You, obviously', [{ say: 'Knew it. Don’t tell the bunny.', sound: 'happy' }]],
-        ['The bunny', [
-          { say: 'Wow. Okay. I’m gonna need a minute.', sound: 'sad' },
-          { say: '…Still happy birthday though.' },
-        ]],
-      ] },
-      { say: 'Hrishi wanted to call himself. I said, “Bro. Let a professional handle this.”', sound: 'cool' },
-      { say: 'Happy birthday, Riya. Mango out.', sound: 'happy' },
+      { say: 'Nice catch.', sound: 'happy' },
+      { say: 'Between us? He’s one of the good ones. Don’t tell him I said that.', sound: 'cool' },
+      { say: 'Have the best year, Riya. Mango out.', sound: 'happy' },
       { end: true },
     ],
   },
@@ -45,21 +36,15 @@ const GIFTS = {
     bg: '#f8b3ca',
     flowers: ['tulip', 'cherry_blossom', 'tulip'],
     sound: () => animal.giggle(),
-    script: (otherCalled) => [
-      { say: 'Good evening, Miss Riya. Bun-bun speaking.', sound: true },
-      { say: 'Tulips and a blossom. Picked them myself. Well… supervised.' },
-      otherCalled
-        ? { say: 'I see the monkey called first. Sunglasses indoors. Tacky.' }
-        : { say: 'If a monkey in sunglasses calls you later… don’t pick up.' },
+    script: [
+      { say: 'Good evening, Miss Riya. Happy birthday!', sound: true },
+      { say: 'You look lovely today. Bunnies can tell.' },
+      { say: 'I’m Bun-bun. Hrishi sent me, with these.' },
+      { say: 'Tulips and a blossom. He said you’d like them.' },
       { flowers: 'Take the flowers' },
-      { say: 'Careful. They’re delicate. Like me.', sound: true },
-      { say: '<i>(whispers)</i> I’m not supposed to say who sent these… it was Hrishi.' },
-      { say: 'Did that make you smile? Be honest.' },
-      { ask: [
-        ['A little', [{ say: 'I’ll tell him. Actually, no. He’ll get a big head.', sound: true }]],
-        ['No', [{ say: 'Your cheeks say otherwise. Bunnies notice things.', sound: true }]],
-      ] },
-      { say: 'Happy birthday, Riya. Remember who called with a hat on.' },
+      { say: 'He was right.', sound: true },
+      { say: 'Between us? He’s a sweetheart. Quietly. Don’t tell him I told you.' },
+      { say: 'Have the best year, Riya. Hop to it.', sound: true },
       { end: true },
     ],
   },
@@ -78,7 +63,7 @@ const DECLINES = [
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let app;
 const opened = new Set();
-let current = null, declines = 0, ringTimer = null, clockTimer = null, run = 0;
+let current = null, declines = 0, ringTimer = null, clockTimer = null, run = 0, skip = null, hinted = false;
 
 export function init(a) {
   app = a;
@@ -90,6 +75,12 @@ export function init(a) {
     open(current === 'a' ? 'b' : 'a');
   });
   document.getElementById('thanks').addEventListener('click', () => { hangUp(); app.go('feed'); });
+  // Tap anywhere on the video (not on a button) to skip to the next line.
+  document.getElementById('video').addEventListener('click', (e) => {
+    if (e.target.closest('button') || !skip) return;
+    document.getElementById('skip-hint').classList.remove('show');
+    skip();
+  });
 }
 
 async function open(key) {
@@ -169,10 +160,14 @@ function accept() {
   const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); timer.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   tick(); clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
 
-  // Whether the other character already called changes a line or two.
-  const otherCalled = opened.has(other);
   const token = ++run;
-  wait(900).then(() => play(g, g.script(otherCalled), token));
+  wait(700).then(() => play(g, g.script, token));
+  if (!hinted) {
+    hinted = true;
+    const hint = document.getElementById('skip-hint');
+    setTimeout(() => hint.classList.add('show'), 1400);
+    setTimeout(() => hint.classList.remove('show'), 5200);
+  }
 
   document.getElementById('gifts-hint').textContent =
     opened.size === 2 ? 'Both opened. Greedy. I like it.' : 'Aren’t you curious about the other one?';
@@ -180,24 +175,29 @@ function accept() {
   if (!opened.has(other)) otherTile.classList.add('tempt');
 }
 
-// Play a list of beats. `token` stops it if she hangs up mid-call.
+// Wait for `ms`, or until she taps the video.
+function beat(ms) {
+  return new Promise((resolve) => {
+    const t = setTimeout(done, ms);
+    function done() { clearTimeout(t); skip = null; resolve(); }
+    skip = done;
+  });
+}
+
+// Play the script. `token` stops it if she hangs up mid-call.
 async function play(g, beats, token) {
   const alive = () => token === run;
-  for (const beat of beats) {
+  for (const b of beats) {
     if (!alive()) return;
-    if (beat.say) {
-      say(g, beat.say, beat.sound);
-      await wait(1300 + beat.say.replace(/<[^>]+>/g, '').length * 38);
-    } else if (beat.flowers) {
-      await choose([beat.flowers], alive);
+    if (b.say) {
+      say(g, b.say, b.sound);
+      await beat(900 + b.say.length * 30);
+    } else if (b.flowers) {
+      await choose(b.flowers);
       if (!alive()) return;
       throwFlowers(g);
-      await wait(1100);
-    } else if (beat.ask) {
-      const i = await choose(beat.ask.map(([label]) => label), alive);
-      if (!alive()) return;
-      await play(g, beat.ask[i][1], token);
-    } else if (beat.end) {
+      await beat(1000);
+    } else if (b.end) {
       sfx.chime();
       document.getElementById('call-done').classList.add('show');
     }
@@ -213,28 +213,16 @@ function say(g, html, sound) {
   caller.classList.remove('talk'); void caller.offsetWidth; caller.classList.add('talk');
 }
 
-// Show reply chips; resolve with the index she taps. Her reply shows as a caption.
-function choose(labels, alive) {
+// One button she has to tap; resolves when she does.
+function choose(label) {
   const box = document.getElementById('choices');
   return new Promise((resolve) => {
     box.innerHTML = '';
-    labels.forEach((label, i) => {
-      const b = document.createElement('button');
-      b.className = `reply-chip${labels.length === 1 ? ' solo' : ''}`;
-      b.textContent = label;
-      b.style.setProperty('--i', i);
-      b.addEventListener('click', () => {
-        sfx.tap(); buzz(8);
-        box.innerHTML = '';
-        if (alive() && labels.length > 1) {
-          const me = document.getElementById('subtitle');
-          me.innerHTML = `<b class="me">You</b> ${label}`;
-          me.classList.remove('show'); void me.offsetWidth; me.classList.add('show');
-          setTimeout(() => resolve(i), 900);
-        } else resolve(i);
-      });
-      box.append(b);
-    });
+    const b = document.createElement('button');
+    b.className = 'reply-chip solo';
+    b.textContent = label;
+    b.addEventListener('click', () => { sfx.tap(); buzz(8); box.innerHTML = ''; resolve(); });
+    box.append(b);
   });
 }
 
@@ -268,7 +256,7 @@ function throwFlowers(g) {
 }
 
 function hangUp() {
-  run++;
+  run++; skip = null;
   clearInterval(ringTimer); clearInterval(clockTimer);
   sfx.hangup();
   document.getElementById('call').hidden = true;

@@ -539,7 +539,8 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 }
 .subtitle:empty { visibility: hidden; }
 .subtitle b { color: #ffcf6b; font-weight: 600; margin-right: 4px; }
-.subtitle b.me { color: #9fd8ff; }
+.skip-hint { font: var(--t-caption); color: rgb(28 27 31 / .55); opacity: 0; transition: opacity .5s; margin-bottom: -6px; }
+.skip-hint.show { opacity: 1; }
 .subtitle i { font-style: italic; color: rgb(255 255 255 / .7); }
 
 /* the caller on camera */
@@ -553,7 +554,7 @@ em.accent { font-family: var(--font-flirt); font-style: italic; font-weight: 400
 @keyframes idle { 50% { transform: translateY(-6px) rotate(1.5deg); } }
 @keyframes talk-bounce { 30% { transform: scale(1.04, .96); } 60% { transform: scale(.98, 1.03) translateY(-6px); } }
 
-/* reply chips */
+/* the one button she has to tap (take the flowers) */
 .choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 0; }
 .choices:empty { display: none; }
 .reply-chip {
