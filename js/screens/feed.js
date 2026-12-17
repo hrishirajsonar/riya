@@ -8,7 +8,7 @@
 // in CSS lets the browser skip rendering cards that are off-screen.
 import confetti from '../../vendor/confetti.js';
 import { MILESTONES } from '../config.js';
-import { sfx, buzz } from '../audio.js';
+import { sfx, buzz, loopSong } from '../audio.js';
 
 const ANIMALS = Object.entries({
   rabbit_face: 'bunny', cow_face: 'cow', baby_chick: 'chick', dog_face: 'puppy', cat_face: 'kitten',
@@ -122,6 +122,8 @@ export function enter() {
   if (count === 0) {
     addCards(8);
     moreObs.observe(document.getElementById('sentinel'));
+    // Happy Birthday plays softly on repeat, starting after the "Okay, I lied" reveal.
+    setTimeout(() => loopSong(() => screen.classList.contains('active')), 2600);
   }
 }
 
@@ -189,7 +191,7 @@ function onCardTap(e) {
 
 // Card 100: a confetti burst and the fanfare when it scrolls into view.
 function celebrate() {
-  sfx.fanfare(); buzz([80, 50, 200]);
+  sfx.brass(); buzz([80, 50, 200]);
   const colors = ['#ffd34d', '#ff7aa8', '#e2231a', '#ffffff'];
   confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors });
   setTimeout(() => confetti({ particleCount: 100, spread: 160, origin: { y: 0.3 }, shapes: ['star'], colors: ['#ffd34d', '#fff2a8'] }), 600);

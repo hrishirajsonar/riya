@@ -26,7 +26,7 @@ Everything personal is in **`js/config.js`**:
 - `birthday` and `unlockDays`: the site opens on the birthday and stays open for 30 days.
   Once it's unlocked on a device, it stays unlocked there (localStorage).
 - `allowPreview`: set to `false` to disable `?preview=1`.
-- `MILESTONES`: the special cards in the feed (card 5, 10, 20 … 100). Change the text or the positions freely.
+- `MILESTONES`: the special cards in the feed (cards 10, 25, 40, 60, 80, 100). Change the text or the positions freely.
   `finale: true` gives a card the confetti burst (card 100).
 
 Captions, animal names and gift names for the procedural feed are at the top of `js/screens/feed.js`.

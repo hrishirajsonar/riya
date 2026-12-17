@@ -22,33 +22,27 @@ export const CONFIG = {
 // fixed positions. Edit freely — `at` is the card number.
 // style: "note" (plain) or "golden" (rare gold card). finale: true adds a confetti burst.
 export const MILESTONES = [
-  { at: 5,  style: 'note',   emoji: 'smiling_face_with_hearts',
-    title: 'Still here?', body: 'RESPECT. 🫡' },
+  { at: 10, style: 'note', emoji: 'smiling_face_with_hearts',
+    title: 'Still here?', body: 'Bold of you to pretend this is about the animals.' },
 
-  { at: 10, style: 'golden', emoji: 'glowing_star',
-    title: 'Golden card unlocked', body: 'I love that you’re here.',
-    small: 'Rarest card in the deck. Felt right.' },
+  { at: 25, style: 'golden', emoji: 'glowing_star',
+    title: 'Golden card unlocked', body: 'Only people who secretly like me make it this far.',
+    small: 'Not saying anything. Just saying.' },
 
-  { at: 20, style: 'note', emoji: 'sparkles',
-    title: 'I knew you’d keep going.', body: 'You never back down from anything. Honestly? It’s a little attractive.' },
+  { at: 40, style: 'note', emoji: 'sparkles',
+    title: 'Beautiful. Loves to fight.', body: '…and apparently can’t stop scrolling. The profile is complete.' },
 
-  { at: 30, style: 'note', emoji: 'sunflower',
-    title: 'You seem to…', body: '…act like you don’t know you’re the most fun person in the office. You know.' },
+  { at: 60, style: 'note', emoji: 'cow_face',
+    title: 'The animals are gossiping', body: 'They say you’re only still here because of me. I told them to stop.',
+    small: '(I did not tell them to stop.)' },
 
-  { at: 45, style: 'note', emoji: 'cow_face',
-    title: 'Fun fact', body: 'The animals are happy because you don’t eat them. I’m happy for completely unrelated reasons.' },
-
-  { at: 60, style: 'note', emoji: 'love_letter',
-    title: 'Plot twist', body: 'These gifts were never really from the animals.',
-    small: 'The cow was just the delivery guy.' },
-
-  { at: 80, style: 'golden', emoji: 'sparkling_heart',
-    title: 'Okay, honestly?', body: 'You’re the best. I’d love to hang out sometime. No animals required.',
-    small: '(Fine. One animal.)' },
+  { at: 80, style: 'note', emoji: 'hot_beverage',
+    title: '80 cards.', body: 'Honestly, I’m flattered. Slightly worried about your screen time, but flattered.' },
 
   { at: 100, style: 'golden', finale: true, emoji: 'crown',
     label: '★ Card 100 · You made it ★',
-    title: 'I knew you were the\u00a0one.', body: 'Boyfriend? Break up with him and come with me.\u00a0😌' },
+    title: 'Okay, just admit\u00a0it.', body: 'You secretly liked me all\u00a0along.\u00a0😌',
+    small: 'Happy birthday, Riya. Have the best year yet.' },
 
   { at: 101, style: 'note', emoji: 'rainbow',
     title: 'Anyway.', body: 'The gifts never stop. Neither do the animals. Scroll forever if you like.' },

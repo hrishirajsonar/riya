@@ -56,28 +56,50 @@ export const sfx = {
   coin()    { note(N(14), 0, 0.08, { type: 'square', vol: 0.08 }); note(N(19), 0.08, 0.3, { type: 'square', vol: 0.08 }); },
   whoosh()  { note(300, 0, 0.3, { type: 'sine', vol: 0.1, glideTo: 1400 }); },
 
-  // Jackpot fanfare, then "Happy Birthday" (public-domain melody) as a music box.
-  fanfare() {
-    const brass = { type: 'sawtooth', vol: 0.09, attack: 0.02 };
+  // Short brass "ta-ta-ta-taaa".
+  brass() {
+    const b = { type: 'sawtooth', vol: 0.09, attack: 0.02 };
     [[3, 0, .15], [3, .15, .15], [3, .3, .15], [8, .45, .6], [7, .9, .15], [8, 1.05, .9]]
-      .forEach(([s, t, d]) => { note(N(s), t, d, brass); note(N(s - 12), t, d, { ...brass, vol: 0.06 }); });
-
-    // Happy Birthday in C major: [semitones from A4, beats]
-    const tune = [
-      [-2, .75], [-2, .25], [0, 1], [-2, 1], [3, 1], [2, 2],
-      [-2, .75], [-2, .25], [0, 1], [-2, 1], [5, 1], [3, 2],
-      [-2, .75], [-2, .25], [10, 1], [7, 1], [3, 1], [2, 1], [0, 2],
-      [8, .75], [8, .25], [7, 1], [3, 1], [5, 1], [3, 2],
-    ];
-    const beat = 0.36;
-    let t = 2.3;
-    for (const [s, b] of tune) {
-      note(N(s), t, b * beat * 1.6, { type: 'triangle', vol: 0.22 });
-      note(N(s + 12), t, b * beat, { type: 'sine', vol: 0.05 });
-      t += b * beat;
-    }
+      .forEach(([s, t, d]) => { note(N(s), t, d, b); note(N(s - 12), t, d, { ...b, vol: 0.06 }); });
   },
+
+  // Jackpot: brass, then the birthday song.
+  fanfare() { sfx.brass(); birthdaySong({ start: 2.3 }); },
 };
+
+// "Happy Birthday" (public-domain melody) as a music box with a soft bass line.
+// Returns how long it lasts in seconds.
+const TUNE = [ // [semitones from A4, beats], C major
+  [-2, .75], [-2, .25], [0, 1], [-2, 1], [3, 1], [2, 2],
+  [-2, .75], [-2, .25], [0, 1], [-2, 1], [5, 1], [3, 2],
+  [-2, .75], [-2, .25], [10, 1], [7, 1], [3, 1], [2, 1], [0, 1],
+  [8, .75], [8, .25], [7, 1], [3, 1], [5, 1], [3, 2],
+];
+const BASS = [-21, -14, -14, -21, -21, -16, -14, -21]; // C G G C C F G C, one chord root per bar
+export function birthdaySong({ start = 0, beat = 0.36, vol = 0.22 } = {}) {
+  let t = start;
+  for (const [s, b] of TUNE) {
+    note(N(s), t, b * beat * 1.6, { type: 'triangle', vol });
+    note(N(s + 12), t, b * beat, { type: 'sine', vol: vol / 4 });
+    t += b * beat;
+  }
+  // 3/4 time after a one-beat pickup, so bar n starts at beat 1 + 3n (24 beats in all).
+  BASS.forEach((s, bar) => note(N(s), start + (1 + bar * 3) * beat, beat * 2.5, { type: 'sine', vol: vol * 0.6 }));
+  return t - start;
+}
+
+// Loop the song quietly while `isOn()` stays true (used on the gift feed).
+export function loopSong(isOn, gap = 2.5) {
+  if (!ctx) return;
+  const play = () => {
+    if (!isOn()) return;
+    if (document.hidden) { setTimeout(play, 1000); return; }
+    if (ctx.state === 'suspended') ctx.resume();
+    const dur = birthdaySong({ beat: 0.42, vol: 0.13 });
+    setTimeout(play, (dur + gap) * 1000);
+  };
+  play();
+}
 
 export function buzz(pattern = 15) {
   if (navigator.vibrate) navigator.vibrate(pattern); // Android only; iOS ignores it
