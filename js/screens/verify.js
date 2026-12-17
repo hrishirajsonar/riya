@@ -1,7 +1,6 @@
 // Screen 1: "Are you Riya?" + fake biometric scan, and the "Get out." screen.
 import { sfx, buzz } from '../audio.js';
 
-const LINE = 'I’m so beautiful and I love to fight';
 const SCAN = [
   { label: 'Scanning face', result: 'match' },
   { label: 'Beauty levels', result: 'off the charts' },
@@ -10,7 +9,7 @@ const SCAN = [
 ];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-let app, typed = false;
+let app;
 
 export function init(a) {
   app = a;
@@ -18,20 +17,6 @@ export function init(a) {
   document.getElementById('yes').addEventListener('click', () => runScan(screen));
   document.getElementById('no').addEventListener('click', () => { buzz([30, 40, 30]); app.go('getout'); });
   document.getElementById('back-in').addEventListener('click', () => app.go('verify'));
-}
-
-export async function enter(id) {
-  if (id !== 's-verify' || typed) return;
-  typed = true;
-  // Typewriter speech bubble after the badge drops in.
-  const bubble = document.getElementById('bubble');
-  const text = bubble.querySelector('span');
-  await wait(900);
-  bubble.classList.add('show');
-  for (let i = 1; i <= LINE.length; i++) {
-    text.textContent = `“${LINE.slice(0, i)}”`;
-    await wait(38);
-  }
 }
 
 async function runScan(screen) {

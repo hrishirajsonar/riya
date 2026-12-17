@@ -122,6 +122,11 @@ export const sfx = {
       .forEach(([s, t, d]) => { note(N(s), t, d, b); note(N(s - 12), t, d, { ...b, vol: 0.06 }); });
   },
 
+  // Incoming-call ringtone: one bright marimba-like phrase (call it on a loop).
+  ring() { [[15, 0], [19, .13], [22, .26], [19, .39], [15, .52], [22, .65]].forEach(([n, t]) => { note(N(n), t, 0.25, { type: 'triangle', vol: 0.2 }); note(N(n + 12), t, 0.12, { type: 'sine', vol: 0.05 }); }); },
+  connect() { note(N(10), 0, 0.15, { type: 'sine', vol: 0.2 }); note(N(15), 0.12, 0.3, { type: 'sine', vol: 0.2 }); },
+  hangup()  { note(N(3), 0, 0.18, { type: 'sine', vol: 0.18 }); note(N(-2), 0.2, 0.3, { type: 'sine', vol: 0.18 }); },
+
   // Jackpot: brass, then the birthday song.
   fanfare() { sfx.brass(); birthdaySong({ start: 2.3 }); },
 };
@@ -159,6 +164,42 @@ export function loopSong(isOn, gap = 2.5) {
   };
   play();
 }
+
+// ── Animal voices for the fan club ────────────────────────────
+// One synth voice: oscillator → low-pass filter → envelope, with an optional
+// pitch glide and vibrato. Each animal is a few of these, tuned by ear.
+function voice({ f0, f1 = f0, start = 0, dur = 0.3, type = 'sawtooth', vol = 0.25, cutoff = 1400, vib = 0, vibRate = 7 }) {
+  if (!ctx) return;
+  const t = ctx.currentTime + start;
+  const osc = ctx.createOscillator(), filt = ctx.createBiquadFilter(), g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f0, t);
+  osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  if (vib) {
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = vibRate; depth.gain.value = vib;
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(t); lfo.stop(t + dur + 0.05);
+  }
+  filt.type = 'lowpass'; filt.frequency.value = cutoff;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+  g.gain.setValueAtTime(vol, t + dur * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(filt).connect(g).connect(master);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+
+export const animal = {
+  cow()   { voice({ f0: 140, f1: 105, dur: 0.9, cutoff: 700, vib: 3, vol: 0.32 }); },
+  ewe()   { voice({ f0: 420, f1: 380, dur: 0.6, cutoff: 1800, vib: 28, vibRate: 11, vol: 0.2 }); },
+  goat()  { voice({ f0: 520, f1: 470, dur: 0.5, cutoff: 2000, vib: 40, vibRate: 13, vol: 0.18 }); },
+  duck()  { [0, 0.16].forEach((s) => voice({ f0: 520, f1: 380, start: s, dur: 0.12, type: 'square', cutoff: 1600, vol: 0.15 })); },
+  pig()   { [0, 0.13, 0.26].forEach((s) => voice({ f0: 180, f1: 120, start: s, dur: 0.1, cutoff: 900, vol: 0.28 })); },
+  dog()   { [0, 0.22].forEach((s) => voice({ f0: 420, f1: 260, start: s, dur: 0.13, cutoff: 1500, vol: 0.25 })); },
+  chick() { [0, 0.12, 0.24].forEach((s) => voice({ f0: 2600, f1: 3400, start: s, dur: 0.08, type: 'sine', vol: 0.12 })); },
+  bunny() { voice({ f0: 1700, f1: 2300, dur: 0.12, type: 'triangle', vol: 0.12 }); voice({ f0: 1900, f1: 2600, start: 0.14, dur: 0.1, type: 'triangle', vol: 0.1 }); },
+};
 
 export function buzz(pattern = 15) {
   if (navigator.vibrate) navigator.vibrate(pattern); // Android only; iOS ignores it

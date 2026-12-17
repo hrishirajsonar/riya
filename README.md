@@ -10,10 +10,10 @@ A small birthday surprise site. Static HTML/CSS/JS, no build step, hosted on Git
 
 | # | Screen | File |
 |---|--------|------|
-| 1 | "Are you Riya?" ID badge → fake biometric scan (or "Get out.") | `js/screens/verify.js` |
-| 2 | Vegetarian animal sanctuary + birthday gate | `js/screens/sanctuary.js` |
+| 1 | TRO West Lab "Birthday Clearance Portal": ID badge → fake biometric scan (or "Get out.") | `js/screens/verify.js` |
+| 2 | Riya Fan Club meeting (tap an animal for its own voice and line) + birthday gate | `js/screens/sanctuary.js` |
 | 3 | Slot-machine jackpot, confetti, fanfare | `js/screens/jackpot.js` |
-| 4 | Gift A / Gift B → animal hands over flowers | `js/screens/gifts.js` |
+| 4 | Gift A / Gift B → an incoming video call: Mango or Bun-bun offers flowers to the camera | `js/screens/gifts.js` |
 | 5 | "Okay, I lied": an endless gift feed with milestone notes and a card-100 finale | `js/screens/feed.js` |
 
 `js/app.js` is the tiny router: each screen is a full-viewport `<section>`, and the
